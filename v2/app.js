@@ -792,7 +792,7 @@ const bagWrap = document.createElement("div");
 bagWrap.innerHTML = '<div id="bagbd"></div><div id="bagp" role="dialog" aria-modal="true" aria-label="السلة">'
  + '<div class="bagh"><b>السلة</b><span id="bagN">0</span><button class="bagx" id="bagX" aria-label="إغلاق">✕</button></div>'
  + '<div class="bagl" id="bagL"></div>'
- + '<div class="bagf"><div class="bagtot" id="bagT"></div><div class="bagt">الإجمالي النهائي بيتأكد على واتساب مع الفرع.</div><a class="bagw" id="bagW" href="#" target="_blank" rel="noopener">كمّل الطلب</a></div>'
+ + '<div class="bagf"><div class="bagtot" id="bagT"></div><div class="bagt">الإجمالي النهائي بيتأكد على واتساب.</div><a class="bagw" id="bagW" href="#" target="_blank" rel="noopener">كمّل الطلب</a></div>'
  + '</div>';
 document.body.appendChild(bagWrap);
 const bagL = document.getElementById("bagL"), bagN = document.getElementById("bagN"), bagW = document.getElementById("bagW");
@@ -801,7 +801,7 @@ function bagTotal() { return BAG.reduce((a, x) => a + x.p * x.q, 0); }
 function itemLabel(x) { return x.s ? x.n + " (" + x.s + ")" : x.n; }
 function bagOrder() {
   const lines = BAG.map((x) => "• " + itemLabel(x) + " ×" + x.q + " = " + (x.p * x.q) + " ج.م").join("\n");
-  return "طلب من موقع بازوكا:\n" + lines + "\n\nالإجمالي: " + bagTotal() + " ج.م (بيتأكد مع الفرع).";
+  return "طلب من موقع بازوكا:\n" + lines + "\n\nالإجمالي: " + bagTotal() + " ج.م (بيتأكد على واتساب).";
 }
 function bagRender() {
   bagN.textContent = bagCount();
@@ -911,7 +911,7 @@ function coSummary() {
   coSend.disabled = false;
   const lines = BAG.map((x) => '<div class="sline"><span>' + itemLabel(x) + ' ×' + x.q + '</span><b>' + (x.p * x.q) + ' ج.م</b></div>').join("");
   coSum.innerHTML = lines + '<div class="stot"><span>الإجمالي</span><b>' + bagTotal() + ' ج.م</b></div>'
-    + (CO.mode === "delivery" ? '<div class="sline" style="color:#7a7a7a;margin-top:6px"><span>رسوم التوصيل</span><span>بتتأكد مع الفرع</span></div>' : "");
+    + (CO.mode === "delivery" ? '<div class="sline" style="color:#7a7a7a;margin-top:6px"><span>رسوم التوصيل</span><span>بتتأكد على واتساب</span></div>' : "");
 }
 function coOpen(on) {
   document.body.classList.toggle("coopen", on);
@@ -927,7 +927,7 @@ function coMessage() {
   t += "التليفون: " + CO.phone + "\n";
   if (CO.mode === "delivery") t += "العنوان: " + CO.addr + "\n";
   t += "\nالأصناف:\n" + lines + "\n\nالإجمالي: " + bagTotal() + " ج.م";
-  if (CO.mode === "delivery") t += "\nرسوم التوصيل: بتتأكد مع الفرع";
+  if (CO.mode === "delivery") t += "\nرسوم التوصيل: بتتأكد على واتساب";
   if (CO.notes) t += "\nملاحظات: " + CO.notes;
   return t;
 }
@@ -972,7 +972,7 @@ function showDone() {
     + '<p class="dnmeta"><b>الفرع:</b> ' + esc(b ? b.n + " — " + (b.d || b.a) : "—")
     + '<br><b>الاستلام:</b> ' + (CO.mode === "pickup" ? "استلام من الفرع" : "توصيل — " + esc(CO.addr))
     + '<br><b>الاسم:</b> ' + esc(CO.name) + ' · <span dir="ltr">' + esc(CO.phone) + '</span></p>'
-    + '<p class="dnnote">الإجمالي النهائي ورسوم التوصيل بيتأكدوا مع الفرع على واتساب.</p>'
+    + '<p class="dnnote">الإجمالي النهائي ورسوم التوصيل بيتأكدوا على واتساب.</p>'
     + '<a class="dnwa" href="' + waURL() + '" target="_blank" rel="noopener">افتح واتساب تاني</a>'
     + '<button class="dnback" type="button">رجوع للموقع</button></div>';
   document.body.classList.add("doneopen");
@@ -1006,7 +1006,7 @@ if (mnChips && mnBody && window.MENU) {
       add.setAttribute("aria-label", "ضيف " + it.n + " للسلة");
       pc.append(pv, add);
       let chosen = Math.max(0, it.sz.findIndex((x) => x.p != null));
-      const priceText = () => { const z = it.sz[chosen]; pv.textContent = (!z || z.p == null) ? "السعر في الفرع" : ARN(z.p) + " ج.م"; add.disabled = !z || z.p == null; };
+      const priceText = () => { const z = it.sz[chosen]; pv.textContent = (!z || z.p == null) ? "اسأل عن السعر" : ARN(z.p) + " ج.م"; add.disabled = !z || z.p == null; };
       add.onclick = () => {
         const z = it.sz[chosen]; if (!z || z.p == null) return;
         addItem({ n: it.n, p: z.p, s: z.l || "", img: "", q: 1 });
@@ -1065,7 +1065,9 @@ function brRender() {
   rows.forEach((b) => {
     const r = document.createElement("div"); r.className = "brrow" + (CO.branch === b.s ? " on" : "");
     const bits = []; if (b.a && b.a !== b.n) bits.push(b.a); if (b.d) bits.push(b.d);
-    r.innerHTML = '<div class="bri"><b>' + b.n + '</b><span dir="auto">' + bits.join(" — ") + '</span></div>';
+    const q2 = encodeURIComponent("بازوكا " + b.n + " " + (b.d || b.a || ""));
+    r.innerHTML = '<div class="bri"><b>' + b.n + '</b><span dir="auto">' + bits.join(" — ") + '</span>'
+      + '<a class="brmap" href="https://www.google.com/maps/search/?api=1&query=' + q2 + '" target="_blank" rel="noopener">الخريطة ↗</a></div>';
     const btn = document.createElement("button"); btn.className = "brpick"; btn.type = "button";
     btn.textContent = CO.branch === b.s ? "مختار" : "اختار";
     btn.onclick = () => { CO.branch = b.s; saveCO(); coB.value = b.s; brRender(); };
