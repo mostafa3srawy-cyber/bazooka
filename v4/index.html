@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>بازوكا — بروتوتايب 3D</title>
+<meta name="description" content="بروتوتايب 3D: علبة كومبو مجسمة بصور بازوكا الحقيقية.">
+<style>
+:root{--y:#FFC400;--k:#14100D;--w:#F5EFE2}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:auto}
+body{background:var(--k);color:var(--w);font-family:Tahoma,Arial,sans-serif;overflow-x:hidden}
+#app{position:fixed;inset:0;z-index:0}
+canvas{display:block;width:100%;height:100%}
+.spacer{height:260vh;position:relative;z-index:1;pointer-events:none}
+.top{position:fixed;top:0;right:0;left:0;z-index:3;padding:14px 18px;display:flex;justify-content:space-between;align-items:center;
+ background:linear-gradient(180deg,rgba(20,16,13,.92),rgba(20,16,13,0));pointer-events:none}
+.badge{font-size:12px;font-weight:700;letter-spacing:.4px;color:var(--k);background:var(--y);padding:6px 11px;border-radius:999px}
+.brand{font-size:13px;color:#9d958a}
+.hud{position:fixed;bottom:0;right:0;left:0;z-index:3;padding:16px 18px 20px;
+ background:linear-gradient(0deg,rgba(20,16,13,.94),rgba(20,16,13,0));text-align:center;pointer-events:none}
+.hud h1{font-size:19px;line-height:1.45;margin-bottom:4px}
+.hud p{font-size:12.5px;color:#a89f92;line-height:1.6}
+.hud .note{font-size:11.5px;color:var(--y);margin-top:6px}
+.links{position:fixed;bottom:96px;right:0;left:0;z-index:3;display:flex;gap:8px;justify-content:center;flex-wrap:wrap;pointer-events:auto}
+.links a{font-size:12px;color:var(--w);text-decoration:none;border:1px solid #3a332b;border-radius:999px;padding:7px 13px;background:rgba(20,16,13,.6)}
+.links a.on{border-color:var(--y);color:var(--y)}
+#fallback{position:fixed;inset:0;z-index:2;display:none;place-items:center;background:radial-gradient(circle at 50% 35%,#2a231c,#14100D 70%)}
+#fallback img{max-width:min(88vw,520px);filter:drop-shadow(0 26px 40px rgba(0,0,0,.55))}
+#fallback span{position:absolute;bottom:120px;font-size:12px;color:#a89f92}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="fallback"><img src="../v1/hd/p1.webp" alt="وجبة بازوكا 9 قطع"><span>جهازك مش بيدعم WebGL — دي صورة ثابتة</span></div>
+
+<div class="top">
+  <span class="badge">بروتوتايب 3D</span>
+  <span class="brand">بازوكا · منتج واحد</span>
+</div>
+
+<div class="links">
+  <a href="../v1/">الاتجاه الداكن</a>
+  <a href="../v2/">الاتجاه الفاتح</a>
+  <a href="../v3/">الاتجاه الأصفر</a>
+  <a class="on" href="./">بروتوتايب 3D</a>
+</div>
+
+<div class="hud">
+  <h1>وجبة بازوكا 9 قطع — مجسمة</h1>
+  <p>علبة متكسّية بصور بازوكا الحقيقية · إضاءة وظل حقيقي · الكاميرا بتلف مع السكرول</p>
+  <p class="note">دي تجربة على منتج واحد بس — مش الموقع الكامل</p>
+</div>
+
+<div class="spacer"></div>
+
+<script type="module">
+const canWebGL = (() => { try { const c=document.createElement('canvas'); return !!(window.WebGLRenderingContext && (c.getContext('webgl2')||c.getContext('webgl'))); } catch(e){ return false; } })();
+if(!canWebGL){ document.getElementById('fallback').style.display='grid'; }
+else {
+const THREE = await import('../v1/three.module.min.js');
+
+const Y='#FFC400', K='#14100D', W='#FFF6DF';
+
+function loadImg(src){ return new Promise((res,rej)=>{ const i=new Image(); i.onload=()=>res(i); i.onerror=rej; i.src=src; }); }
+const [logo, mFront, mSide] = await Promise.all([loadImg('../v1/hd/bazooka-logo-ar.webp'), loadImg('../v1/hd/p1.webp'), loadImg('../v1/hd/p1.webp')]);
+
+function face({bg=Y, stripes=false, logoT=true, photo=null, title=null, dark=false, logoCenter=false, bigPhoto=false, ar=1}={}){
+  const S=1024, Wd=Math.round(S*ar), Hd=S, c=document.createElement('canvas'); c.width=Wd; c.height=Hd;
+  const x=c.getContext('2d');
+  x.fillStyle = dark? K : bg; x.fillRect(0,0,Wd,Hd);
+  if(stripes){ x.fillStyle=K; x.fillRect(0,Hd-Hd*0.20,Wd,Hd*0.20); x.fillStyle=Y; x.fillRect(0,Hd-Hd*0.20,Wd,12); }
+  if(logoT){ const lw=Wd*(logoCenter?0.34:0.30), lh=lw*logo.height/logo.width;
+    const ly = logoCenter ? (Hd-lh)/2 : Hd*0.07; x.drawImage(logo,(Wd-lw)/2, ly, lw, lh); }
+  if(photo){
+    const maxW=Wd*(bigPhoto?1.02:0.55), maxH=Hd*(bigPhoto?1.02:(stripes?0.62:0.66));
+    const r=Math.min(maxW/photo.width, maxH/photo.height);
+    const w=photo.width*r, h=photo.height*r;
+    x.drawImage(photo,(Wd-w)/2, (bigPhoto?Hd*1.0:Hd*0.985)-h, w, h);
+  }
+  if(title){ x.fillStyle=dark?Y:K; x.font='700 '+(Hd*0.10)+'px Tahoma,Arial'; x.textAlign='center'; x.fillText(title, Wd/2, Hd*0.955); }
+  const t=new THREE.CanvasTexture(c); t.colorSpace=THREE.SRGBColorSpace; t.anisotropy=4; return t;
+}
+
+const front = face({photo:mFront, logoT:false, bigPhoto:true, ar:2.6/1.2});
+const side  = face({stripes:true, logoCenter:true, ar:1.7/1.2});
+const back  = face({dark:true, logoCenter:true, ar:2.6/1.2});
+const left  = face({bg:'#E9B200', logoCenter:true, ar:1.7/1.2});
+const top   = face({logoCenter:true, ar:2.6/1.7});
+const bottom= face({bg:K, logoT:false, ar:2.6/1.7});
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(K);
+scene.fog = new THREE.Fog(K, 10, 24);
+
+const cam = new THREE.PerspectiveCamera(38, innerWidth/innerHeight, 0.1, 100);
+const renderer = new THREE.WebGLRenderer({antialias:true, powerPreference:'high-performance'});
+renderer.setPixelRatio(Math.min(devicePixelRatio||1, 2));
+renderer.setSize(innerWidth, innerHeight);
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.06;
+document.getElementById('app').appendChild(renderer.domElement);
+
+const mat = t => new THREE.MeshStandardMaterial({map:t, roughness:.62, metalness:.04});
+const box = new THREE.Mesh(new THREE.BoxGeometry(2.6,1.2,1.7), [mat(side),mat(left),mat(top),mat(bottom),mat(front),mat(back)]);
+box.castShadow = true; box.receiveShadow = true;
+scene.add(box);
+
+const edges = new THREE.LineSegments(new THREE.EdgesGeometry(box.geometry), new THREE.LineBasicMaterial({color:0x0b0908, transparent:true, opacity:.55}));
+box.add(edges);
+
+const ground = new THREE.Mesh(new THREE.PlaneGeometry(60,60), new THREE.MeshStandardMaterial({color:0x241d17, roughness:1, metalness:0}));
+ground.rotation.x = -Math.PI/2; ground.position.y = -0.6; ground.receiveShadow = true;
+scene.add(ground);
+
+const key = new THREE.DirectionalLight(0xffffff, 3.1); key.position.set(4.2,6.4,5.2); key.castShadow = true;
+key.shadow.mapSize.set(1024,1024); key.shadow.camera.left=-5; key.shadow.camera.right=5; key.shadow.camera.top=5; key.shadow.camera.bottom=-5;
+key.shadow.camera.near=1; key.shadow.camera.far=22; key.shadow.bias=-0.0012; key.shadow.radius=3;
+scene.add(key);
+const rim = new THREE.DirectionalLight(0xFFC400, 2.6); rim.position.set(-5.4,2.4,-4.2); scene.add(rim);
+const fill = new THREE.HemisphereLight(0xFFF2CC, 0x14100D, .55); scene.add(fill);
+scene.add(new THREE.AmbientLight(0xffffff,.18));
+
+let t=0, tgt=0;
+function onScroll(){
+  const max = Math.max(1, document.body.scrollHeight - innerHeight);
+  tgt = Math.min(1, Math.max(0, scrollY/max));
+}
+addEventListener('scroll', onScroll, {passive:true});
+addEventListener('resize', ()=>{ cam.aspect=innerWidth/innerHeight; cam.updateProjectionMatrix(); renderer.setSize(innerWidth, innerHeight); });
+
+function frame(){
+  t += (tgt-t)*0.075;
+  const asp = Math.max(0.42, innerWidth/innerHeight);
+  const a = -0.66 + t*1.32;
+  const r = (5.15/asp) * (1 - t*0.07);
+  const hgt = r*0.30 + t*r*0.02;
+  cam.position.set(Math.sin(a)*r, hgt, Math.cos(a)*r);
+  cam.lookAt(0, 0.0, 0);
+  renderer.render(scene, cam);
+  requestAnimationFrame(frame);
+}
+onScroll(); frame();
+}
+</script>
+</body>
+</html>
