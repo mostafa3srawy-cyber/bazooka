@@ -252,7 +252,10 @@ function flyToCart(srcs,items){
     const im=s.querySelector("img");
     Object.assign(f.style,{left:r.left+"px",top:r.top+"px",width:r.width+"px",height:r.height+"px",backgroundImage:im?`url(${im.src})`:"none",backgroundSize:"contain",backgroundPosition:"center"});
     document.body.appendChild(f);
-    const dx=bx-(r.left+r.width/2), dy=by-(r.top+r.height/2), k=Math.min(.2,30/r.height), lift=Math.min(160,.35*Math.abs(dy)+60);
+    const dx=bx-(r.left+r.width/2), dy=by-(r.top+r.height/2), k=Math.min(.2,30/r.height);
+    let lift=Math.min(160,.35*Math.abs(dy)+60);
+    const cy0=r.top+r.height/2, midY=cy0+dy*.4-lift;
+    if(midY<70) lift=Math.max(0,cy0+dy*.4-70);
     f.animate([
       {transform:"translate(0,0) scale(1) rotate(0)",opacity:1},
       {transform:`translate(${dx*.4}px,${dy*.4-lift}px) scale(${.45+k}) rotate(-10deg)`,opacity:1,offset:.45},
