@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <link rel="icon" href="../v1/hd/bazooka-mark.webp">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="bzk-version" content="a1.9-ops">
+<meta name="bzk-version" content="a1.9.2-badge">
 <title>بازوكا — لوحة التحكم</title>
 <style>
 :root{--y:#FFC400;--bg:#0E0C0A;--card:#171310;--line:#2b241a;--tx:#F5F1E8;--mut:#9d958a}
@@ -182,18 +182,21 @@ function oPass(o){
 function paintOrders(){
   const p=$("#pane-orders");
   const rows=ORDERS.filter(oPass);
+  const unack=ORDERS.filter(o=>!o.ack_at).length;
+  const tb=document.querySelector('.tabs button[data-t="orders"]');
+  if(tb) tb.textContent="الطلبات"+(unack?" ("+unack+")":"");
   p.innerHTML=`<div class="row" style="justify-content:space-between;flex-wrap:wrap;gap:8px"><h2 style="margin:0;font-size:17px">الطلبات (${rows.length} من ${ORDERS.length})</h2><div class="row" style="gap:8px"><input id="oq" placeholder="رقم أوردر / موبايل / اسم" value="${esc(OQ)}" style="max-width:220px"><button class="ghost" id="rf">تحديث</button><button class="ghost" id="csv">CSV ⬇</button></div></div>
     <div class="ochips"><button data-of="all" class="${OFILTER==="all"?"on":""}">الكل</button><button data-of="new" class="${OFILTER==="new"?"on":""}">مستنية استلام</button><button data-of="live" class="${OFILTER==="live"?"on":""}">جارية</button><button data-of="done" class="${OFILTER==="done"?"on":""}">منتهية</button></div>
     <div class="ochips"><button data-od="today" class="${ODAY==="today"?"on":""}">النهاردة</button><button data-od="week" class="${ODAY==="week"?"on":""}">آخر ٧ أيام</button><button data-od="all" class="${ODAY==="all"?"on":""}">كل الفترات</button><select id="obr" style="width:auto;max-width:180px;padding:8px 10px;font-size:13px"><option value="">كل الفروع</option>${BLIST.map(b=>`<option value="${b.slug}" ${OBRANCH===b.slug?"selected":""}>${esc(b.name)}</option>`).join("")}</select><label class="mut" style="display:flex;align-items:center;gap:6px;margin-inline-start:auto"><input type="checkbox" id="auto" ${OAuto?"checked":""} style="width:auto;accent-color:var(--y)">تحديث تلقائي</label></div>
     ${rows.length?`<div style="overflow:auto;margin-top:10px"><table><thead><tr><th>#</th><th>العميل</th><th>الفرع</th><th>الإجمالي</th><th>الحالة</th><th>الاستلام</th><th>التاريخ</th></tr></thead><tbody>
-    ${rows.map(o=>`<tr data-id="${o.id}"><td data-l="أوردر"><b>#${o.order_no}</b></td><td data-l="العميل">${esc(o.customer_name)}<span class="mut"> ${esc(o.phone)}</span></td><td data-l="الفرع">${esc(BNAMES[o.branch_slug]||o.branch_slug||"-")}</td><td data-l="الإجمالي">${money(o.total)}</td><td data-l="الحالة"><span class="pill">${esc(o.status)}</span></td><td data-l="الاستلام">${o.ack_at?'<span class="pill" style="background:#1e2f1c;color:#8fe08a;border-color:#2f4a2e">اتسلّم</span>':'<span class="mut">لسه</span>'}</td><td data-l="التاريخ" class="mut">${new Date(o.created_at).toLocaleString("ar-EG")}</td></tr>
+    ${rows.map(o=>`<tr data-id="${o.id}"><td data-l="أوردر"><b>#${o.order_no}</b></td><td data-l="العميل">${esc(o.customer_name)}<a class="mut" href="tel:${esc(o.phone)}" style="color:var(--y);text-decoration:none"> ${esc(o.phone)}</a></td><td data-l="الفرع">${esc(BNAMES[o.branch_slug]||o.branch_slug||"-")}</td><td data-l="الإجمالي">${money(o.total)}</td><td data-l="الحالة"><span class="pill">${esc(o.status)}</span></td><td data-l="الاستلام">${o.ack_at?'<span class="pill" style="background:#1e2f1c;color:#8fe08a;border-color:#2f4a2e">اتسلّم</span>':'<span class="mut">لسه</span>'}</td><td data-l="التاريخ" class="mut">${new Date(o.created_at).toLocaleString("ar-EG")}</td></tr>
     <tr class="det hide" id="d${o.id}"><td colspan="7"><div class="mut" style="margin-bottom:6px">${esc(o.address||"")} ${o.notes?("· "+esc(o.notes)):""}</div>
       ${(o.order_items||[]).map(i=>`<div>${esc(i.name)} ${i.size_label?("("+esc(i.size_label)+")"):""} × ${i.qty} = ${money(i.price*i.qty)}</div>`).join("")}
       <div class="row" style="margin-top:10px"><select data-st="${o.id}" style="max-width:190px">
         ${["قيد التأكيد","تم التأكيد","قيد التحضير","خرج للتوصيل","تم التسليم","ملغي"].map(s=>`<option ${s===o.status?"selected":""}>${s}</option>`).join("")}
       </select><button data-save="${o.id}" class="ghost">حفظ الحالة</button></div></td></tr>`).join("")}
     </tbody></table></div>`:'<p class="mut">مفيش طلبات في الفلتر ده.</p>'}`;
-    p.querySelectorAll("tr[data-id]").forEach(tr=>tr.onclick=e=>{if(e.target.tagName==="SELECT"||e.target.tagName==="BUTTON")return;$("#d"+tr.dataset.id).classList.toggle("hide");});
+    p.querySelectorAll("tr[data-id]").forEach(tr=>tr.onclick=e=>{if(e.target.tagName==="SELECT"||e.target.tagName==="BUTTON"||e.target.tagName==="A")return;$("#d"+tr.dataset.id).classList.toggle("hide");});
     p.querySelectorAll("[data-save]").forEach(b=>b.onclick=async e=>{e.stopPropagation();
       const id=b.dataset.save, st=p.querySelector('[data-st="'+id+'"]').value;
       await api("/rest/v1/orders?id=eq."+id,{method:"PATCH",headers:hdr({"Prefer":"return=minimal"}),body:JSON.stringify({status:st})});
@@ -211,7 +214,8 @@ async function loadItems(){
   const p=$("#pane-items"); p.innerHTML="<p class='mut'>جاري التحميل…</p>";
   try{
     const rows=await api("/rest/v1/items?select=id,bzk,name,active,item_sizes(id,label,price)&order=bzk&limit=300");
-    p.innerHTML=`<div class="row" style="justify-content:space-between;flex-wrap:wrap;gap:8px"><h2 style="margin:0;font-size:17px">الأصناف والأسعار (${rows.length})</h2><input id="q" placeholder="دور على صنف…" style="max-width:240px"></div>
+    p.innerHTML=`<div class="row" style="justify-content:space-between;flex-wrap:wrap;gap:8px"><h2 style="margin:0;font-size:17px">الأصناف والأسعار (${rows.length})</h2><input id="q" placeholder="دور على صنف… أو اكتب كود #" style="max-width:240px"></div>
+    <div class="mut" style="margin-top:6px">زرار «متاح / خلصان» بيخفي الصنف من المنيو عند العميل. خانة الرقم بتعدّل سعر الحجم.</div>
     <div id="ib" style="margin-top:6px">
     ${rows.map(i=>`<div class="icard" data-name="${esc(i.name)}" data-bzk="${i.bzk}">
       <div class="row" style="justify-content:space-between;gap:8px"><b style="font-size:14px">${esc(i.name)}</b><span class="mut">#${i.bzk}</span><button class="ghost" data-av="${i.id}" data-on="${i.active?1:0}" style="padding:6px 10px;font-size:12px;${i.active?"":"color:#ff9d94;border-color:#4a2b2b"}">${i.active?"متاح ✓":"خلصان"}</button></div>
