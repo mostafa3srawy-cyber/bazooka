@@ -659,7 +659,7 @@ function pageCheckout(){
     <input required name="phone" inputmode="tel" placeholder="الموبايل" style="background:#1a1512;border:1px solid var(--line);border-radius:12px;padding:13px;color:#fff;font:inherit">
     <input required name="address" placeholder="العنوان" style="background:#1a1512;border:1px solid var(--line);border-radius:12px;padding:13px;color:#fff;font:inherit">
     <div style="display:grid;gap:6px"><div style="font-size:12.5px;color:#9d958a">الفرع اللي هيستلم الأوردر</div>
-    <select id="brsel" required style="background:#1a1512;border:1px solid var(--line);border-radius:12px;padding:13px;color:#fff;font:inherit"><option value="">اختار فرعك…</option>${BRS.map(b=>`<option value="${b.slug}"${b.slug===BRANCH?" selected":""}>${b.name}${b.area?" — "+b.area:""}</option>`).join("")}</select></div>
+    <select id="brsel" required style="background:#1a1512;border:1px solid var(--line);border-radius:12px;padding:13px;color:#fff;font:inherit;width:100%;max-width:100%;box-sizing:border-box"><option value="">اختار فرعك…</option>${BRS.map(b=>`<option value="${b.slug}"${b.slug===BRANCH?" selected":""}>${b.name}${b.area?" — "+b.area:""}</option>`).join("")}</select></div>
     <div id="clw">${closedWarn()}</div>
     <textarea name="notes" rows="2" placeholder="ملاحظات (اختياري)" style="background:#1a1512;border:1px solid var(--line);border-radius:12px;padding:13px;color:#fff;font:inherit"></textarea>
     <div style="display:flex;justify-content:space-between;font-weight:700;padding:6px 2px"><span>الإجمالي</span><span>${fmt(cartTotal())}</span></div>
