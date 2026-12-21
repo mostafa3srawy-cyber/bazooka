@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>بازوكا — فرايد تشيكن</title>
 <meta name="theme-color" content="#14100D">
-<meta name="bzk-version" content="v3.6-hsearch">
+<meta name="bzk-version" content="v3.7-hsearch">
 <meta http-equiv="cache-control" content="no-cache">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -410,18 +410,29 @@ function hsIndex(){
   CATS.forEach(c=>rows.push({type:"cat",n:normAr(c.name),label:c.name}));
   ITEMS.forEach(it=>{
     const cat=catName[it.category_id]||"";
-    rows.push({type:"item",bzk:it.bzk,n:normAr(it.name),dn:normAr(it.desc||""),label:it.name,price:it.price,cat:cat,img:imgFor(it.bzk)});
+    rows.push({type:"item",bzk:it.bzk,n:normAr(it.name),dn:normAr(it.description||""),label:it.name,price:it.price,cat:cat,img:imgFor(it.bzk)});
   });
   hsIndex.c=rows; return rows;
+}
+function tri(s){const t=new Set();for(let i=0;i<s.length-2;i++)t.add(s.slice(i,i+3));return t;}
+function triSim(a,b){
+  if(a.length<3||b.length<3) return 0;
+  const A=tri(a),B=tri(b); let inter=0; A.forEach(x=>{if(B.has(x))inter++;});
+  return inter/Math.max(1,Math.min(A.size,B.size));
 }
 function hsScore(r,q){
   if(!q) return 0;
   const n=r.n;
   if(n===q) return 100;
-  if(n.startsWith(q)) return 80;
-  if(n.split(" ").some(w=>w.startsWith(q))) return 65;
-  if(n.includes(q)) return 45;
-  if(r.type==="item"&&r.dn.includes(q)) return 25;
+  if(n.startsWith(q)) return 82;
+  if(n.split(" ").some(w=>w.startsWith(q))) return 68;
+  if(n.includes(q)) return 48;
+  if(r.type==="item"&&r.dn.includes(q)) return 34;
+  if(q.length>=3){
+    const sim=triSim(q,n);
+    if(sim>=0.62) return Math.round(12+sim*20);
+    if(r.type==="item"&&triSim(q,r.dn)>=0.7) return 14;
+  }
   return 0;
 }
 function hsRender(q){
