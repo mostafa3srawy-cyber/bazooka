@@ -6,7 +6,7 @@ const T = {
   tenants: {
     bazooka: {
       id:'bazooka', name:'بازوكا', tag:'فرايد تشيكن', logo:'../v1/hd/bazooka-logo-ar.webp',
-      brand:'#FFC400', accent:'#E4572E', tables:8, phone:'', live:true,
+      brand:'#FFC400', accent:'#E4572E', tables:8, phone:'', live:true, builder:'box',
       menu: MENU_BAZOOKA
     },
     napoli: {
@@ -16,6 +16,38 @@ const T = {
     }
   },
   builders: {
+    box: {
+      id:'box', name:'بوكس بازوكا — ابنيه', base:'box', halfFactor:0.6, quarterFactor:0.4,
+      stepList:['size','crust','toppings'],
+      stepLabels:{size:'المقاس', crust:'الخبز', toppings:'السايد والصوص'},
+      stepTitles:{size:'اختار المقاس', crust:'الخبز', toppings:'السايد والصوص'},
+      stepSubs:{size:'المقاس بيغيّر عدد القطع وسعر البوكس', crust:'الخبز اللي جنب الدجاج', toppings:'الصوص بيتحدد كامل أو نص أو ربع البوكس — والسايد بيتحط جنب القطع'},
+      sizes:[
+        {id:'s', label:'سنجل', desc:'٣ قطع', price:190, scale:0.88, count:3, pieces:3},
+        {id:'m', label:'دبل', desc:'٦ قطع', price:340, scale:1.00, count:6, pieces:6},
+        {id:'l', label:'عائلي', desc:'٩ قطع', price:400, scale:1.12, count:9, pieces:9}
+      ],
+      crusts:[
+        {id:'bun', label:'خبز برجر', price:12},
+        {id:'toast', label:'توست', price:8},
+        {id:'none', label:'بدون خبز', price:0}
+      ],
+      sauces:[], cheeses:[],
+      toppings:[
+        {id:'hotSauce', label:'صوص حار', desc:'يتحدد نص أو ربع', price:10, art:'saucePool', surface:true, scale:1.05, seed:11, density:1},
+        {id:'garlicSauce', label:'ثومية', desc:'يتحدد نص أو ربع', price:12, art:'cheesePool', surface:true, scale:1.0, seed:12, density:1},
+        {id:'fries', label:'فرايز', desc:'سايد', price:25, art:'fries', fixed:[{x:0.62,y:0.3,sc:3.2}]},
+        {id:'slaw', label:'كول سلو', desc:'سايد', price:20, art:'slaw', fixed:[{x:-0.66,y:0.32,sc:2.3}]},
+        {id:'bun', label:'خبز', desc:'قطعة', price:12, art:'bun', fixed:[{x:-0.64,y:-0.3,sc:2.1}]},
+        {id:'drink', label:'مشروب', desc:'كوب', price:20, art:'drink', fixed:[{x:0.66,y:-0.3,sc:2.0}]},
+        {id:'wedges', label:'بطاطس ودجز', desc:'سايد', price:30, art:'wedges', fixed:[{x:0.0,y:0.34,sc:2.6}]},
+        {id:'piece', label:'قطعة دجاج زيادة', desc:'+١ قطعة', price:55, art:'chicken', fixed:[{x:0.0,y:0.02,sc:2.6}]}
+      ],
+      extras:[
+        {id:'pepsi', label:'بيبسي', price:15},
+        {id:'dip', label:'دبوس ثومية', price:10}
+      ]
+    },
     pizza: {
       id:'pizza', name:'بيتزا — ابنِ طبقك', halfFactor:0.6, quarterFactor:0.4,
       stepTitles:{size:'اختار المقاس', crust:'العجينة', sauce:'الصوص', cheese:'الجبنة', toppings:'الإضافات'},
