@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>بازوكا — فرايد تشيكن</title>
 <meta name="theme-color" content="#14100D">
-<meta name="bzk-version" content="v1.4-360fix">
+<meta name="bzk-version" content="v1.6-photos128">
 <meta http-equiv="cache-control" content="no-cache">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -110,6 +110,14 @@ section{padding:var(--sp) 0}
 .addbtn{width:34px;height:34px;border-radius:50%;background:var(--y);color:#111;font-size:19px;font-weight:700;display:grid;place-items:center;transition:transform .18s cubic-bezier(.22,1,.36,1)}
 .addbtn:hover{transform:scale(1.12)}
 .addbtn:active{transform:scale(.9)}
+.ph{height:120px;display:grid;place-items:center;background:radial-gradient(circle at 50% 40%,#241d15,#171310);border-radius:12px;margin-bottom:10px}
+.ph img{width:62px;opacity:.45}
+.phimg{opacity:.4;padding:26px;object-fit:contain!important}
+@media(max-width:860px){.ph{height:96px}.ph img{width:48px}}
+.msech{font-size:19px;margin:30px 0 14px;display:flex;align-items:center;gap:10px;font-family:Cairo}
+.msech span{font-size:12px;color:var(--muted);font-family:Tajawal}
+.msech:after{content:"";flex:1;height:1px;background:var(--line)}
+.msec:first-child .msech{margin-top:8px}
 .flyer{position:fixed;z-index:70;pointer-events:none;background-repeat:no-repeat;filter:drop-shadow(0 10px 14px rgba(0,0,0,.25));will-change:transform}
 
 /* ---------- branches / info ---------- */
@@ -254,7 +262,11 @@ async function loadData(){
   ITEMS.forEach(it=>{const sz=SIZES[it.id]||[];it.price=sz.length?Math.min(...sz.map(x=>+x.price)):0;it.sizes=sz});
 }
 const byBzk=b=>ITEMS.find(i=>i.bzk===+b);
-const imgFor=bzk=>IMG+"p"+(1+(+bzk%5))+".webp";
+const STO=SB.url+"/storage/v1/object/public/menu/";
+const PHOTO={};
+const MARK="../v1/hd/bazooka-mark.webp";
+const imgFor=bzk=>STO+bzk+".webp";
+const imgHTML=(bzk,cls)=>`<img src="${imgFor(bzk)}" alt="" class="${cls||""}" loading="lazy" onerror="this.onerror=null;this.src='${MARK}';this.classList.add('phimg')">`;
 
 /* ---------- cart ---------- */
 let CART=JSON.parse(localStorage.getItem("bzk_cart")||"[]");
@@ -311,7 +323,7 @@ function renderBag(){
   const l=$("#bagList"), n=cartCount();
   $("#bagN").textContent=n; $("#bagTot").textContent=fmt(cartTotal());
   if(!CART.length){ l.innerHTML='<div class="empty">الشنطة فاضية — اختار حاجة من المنيو</div>'; return; }
-  l.innerHTML=CART.map(c=>`<div class="bagr"><img src="${imgFor(c.bzk)}" alt=""><div class="bagnm">${c.name}${c.size?" · "+c.size:""}<div style="color:#777;font-size:12px;margin-top:3px">${fmt(c.price)}</div></div>
+  l.innerHTML=CART.map(c=>`<div class="bagr"><img src="${imgFor(c.bzk)}" alt="" onerror="this.onerror=null;this.src='${MARK}';this.classList.add('phimg')"><div class="bagnm">${c.name}${c.size?" · "+c.size:""}<div style="color:#777;font-size:12px;margin-top:3px">${fmt(c.price)}</div></div>
     <div class="bagq"><button data-q="-1" data-k="${c.k}">−</button><b>${c.q}</b><button data-q="1" data-k="${c.k}">+</button></div></div>`).join("");
 }
 function openBag(){document.body.classList.add("bagopen");$("#bagp").setAttribute("aria-hidden","false");renderBag();}
@@ -324,7 +336,7 @@ function toast(m){const t=$("#toast");t.textContent=m;t.classList.add("on");clea
 let SEL=null;
 function setSel(bzk){
   const it=byBzk(bzk); if(!it) return; SEL=it;
-  $("#selImg").src=imgFor(it.bzk); $("#selName").textContent=it.name; $("#selPrice").textContent=fmt(it.price);
+  $("#selImg").src=imgFor(it.bzk); $("#selImg").style.opacity=1; $("#selName").textContent=it.name; $("#selPrice").textContent=fmt(it.price);
   $("#selbar").classList.add("on"); document.body.classList.add("hasSel");
 }
 
@@ -369,7 +381,7 @@ function pageHome(){
   countUp();
 }
 function cardHTML(it){
-  return `<article class="card rv"><a class="cardimg" href="#/meal/${it.bzk}"><img src="${imgFor(it.bzk)}" alt="${it.name}" loading="lazy"></a>
+  return `<article class="card rv" data-bzk="${it.bzk}"><a class="cardimg" href="#/meal/${it.bzk}">${imgHTML(it.bzk)}</a>
   <h3><a href="#/meal/${it.bzk}">${it.name}</a></h3><div class="d">${it.description||""}</div>
   <div class="cardfoot"><span class="price">${it.price?fmt(it.price):"اسأل"}</span><button class="addbtn" data-add="${it.bzk}" aria-label="ضيف ${it.name}">+</button></div></article>`;
 }
@@ -377,21 +389,28 @@ function brHTML(b){
   return `<div class="brrow${BRANCH===b.slug?" pick":""}" data-br="${b.slug}"><b>${b.name}</b><span>${[b.area,b.address].filter(Boolean).join(" — ")}</span>
   <div class="row2"><a href="${b.map_url}" target="_blank" rel="noopener">الخريطة ↗</a><button data-pick="${b.slug}">${BRANCH===b.slug?"مختار":"اختار"}</button></div></div>`;
 }
-let curCat=0,curQ="";
-function pageMenu(arg){
-  const c=CATS.find(x=>String(x.id)===arg)||CATS[0]; curCat=c.id;
+let curQ="";
+function pageMenu(){
+  const cnt=c=>ITEMS.filter(i=>i.category_id===c.id).length;
   view.innerHTML=`<section style="padding-top:104px"><div class="wrap">
-    <div class="sechead rv"><div><h2>المنيو</h2><p>${ITEMS.length} صنف · الأسعار بتتأكد على واتساب</p></div></div>
+    <div class="sechead rv"><div><h2>المنيو</h2><p>${ITEMS.length} صنف في ${CATS.length} أقسام · الأسعار بتتأكد على واتساب</p></div></div>
     <div class="search rv"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#FFC400" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input id="q" placeholder="دوّر على صنف..." value="${curQ}"></div>
-    <div class="tabs rv">${CATS.map(x=>`<button class="tab${x.id===curCat?" act":""}" data-cat="${x.id}">${x.name}</button>`).join("")}</div>
-    <div class="grid" id="mgrid" data-stagger></div></div></section>`;
-  renderMenuGrid();
-  $("#q").addEventListener("input",e=>{curQ=e.target.value.trim();renderMenuGrid();});
-  $$("[data-cat]").forEach(b=>b.onclick=()=>{curCat=+b.dataset.cat;curQ="";$("#q").value="";$$("[data-cat]").forEach(x=>x.classList.toggle("act",x===b));renderMenuGrid();});
-}
-function renderMenuGrid(){
-  const list=ITEMS.filter(i=>(curQ? (i.name+" "+(i.description||"")).includes(curQ) : i.category_id===curCat));
-  $("#mgrid").innerHTML=list.length?list.map(cardHTML).join(""):'<div class="empty">مفيش نتايج — جرّب كلمة تانية</div>';
+    <div class="tabs rv" id="mtabs">${CATS.map(c=>`<button class="tab" data-jump="cat-${c.id}">${c.name} · ${cnt(c)}</button>`).join("")}</div>
+    <div id="msecs">${CATS.map(c=>`<div class="msec" id="cat-${c.id}"><h3 class="msech">${c.name}<span>${cnt(c)} صنف</span></h3><div class="grid">${ITEMS.filter(i=>i.category_id===c.id).map(cardHTML).join("")}</div></div>`).join("")}</div>
+  </div></section>`;
+  $("#q").addEventListener("input",e=>{
+    const q=e.target.value.trim();
+    $$("#msecs .msec").forEach(sec=>{
+      let shown=0;
+      $$(".card",sec).forEach(card=>{
+        const it=ITEMS.find(i=>String(i.bzk)===card.dataset.bzk);
+        const ok=!q||(it&&(it.name+" "+(it.description||"")).includes(q));
+        card.style.display=ok?"":"none"; if(ok)shown++;
+      });
+      sec.style.display=shown?"":"none";
+    });
+  });
+  $$("[data-jump]").forEach(b=>b.onclick=()=>{const el=document.getElementById(b.dataset.jump); if(el) el.scrollIntoView({behavior:RM?"auto":"smooth",block:"start"});});
   reveal();
 }
 function pageCombos(){ curCat=CATS[0]?CATS[0].id:0; pageMenu(CATS[0]?String(CATS[0].id):""); }
@@ -407,7 +426,7 @@ function pageMeal(bzk){
   view.innerHTML=`<section style="padding-top:104px"><div class="wrap">
    <a class="ghost" href="#/menu">← رجوع للمنيو</a>
    <div style="display:grid;grid-template-columns:1fr 1fr;gap:26px;align-items:center;margin-top:22px" class="mealgrid rv">
-     <div style="background:#1a1512;border:1px solid var(--line);border-radius:22px;padding:22px;display:grid;place-items:center"><img src="${imgFor(it.bzk)}" alt="${it.name}" style="max-height:340px;object-fit:contain"></div>
+     <div style="background:#1a1512;border:1px solid var(--line);border-radius:22px;padding:22px;display:grid;place-items:center"><img src="${imgFor(it.bzk)}" alt="${it.name}" style="max-height:340px;object-fit:contain" onerror="this.onerror=null;this.src='${MARK}';this.classList.add('phimg')"></div>
      <div><h1 style="font-size:clamp(24px,3.4vw,36px);margin-bottom:10px">${it.name}</h1>
      <p style="color:#b9b1a5;line-height:1.8;font-size:15px">${it.description||""}</p>
      <div style="margin:20px 0;display:flex;gap:10px;flex-wrap:wrap">${it.sizes.map(s=>`<span class="ghost" style="border-color:rgba(255,196,0,.4);color:var(--y)">${s.label||"عادي"} · ${fmt(s.price)}</span>`).join("")}</div>
