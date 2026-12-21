@@ -85,12 +85,13 @@
       app.appendChild(s);
     });
 
-    if (tenantId === 'napoli') {
+    if (t.builder || tenantId === 'napoli') {
       const bc = document.createElement('div');
       bc.className = 'buildcard';
       bc.style.margin = '10px 16px 30px';
-      bc.innerHTML = `<div class="b1"><b>ابنِ طبقك بنفسك</b><span>اختار المقاس والإضافات وشوفها بتترسم على الطبق</span></div><div class="go">${icon.arrow}</div>`;
-      bc.onclick = () => { location.hash = '#/b/napoli'; };
+      const bn = T.builders[(t.builder) || 'pizza'];
+      bc.innerHTML = `<div class="b1"><b>${bn.name}</b><span>${bn.base === 'box' ? 'اختار المقاس والسايد والصوص — وشوف البوكس بيتبني قدامك' : 'اختار المقاس والإضافات وشوفها بتترسم على الطبق'}</span></div><div class="go">${icon.arrow}</div>`;
+      bc.onclick = () => { location.hash = `#/b/${tenantId}`; };
       app.appendChild(bc);
     }
     app.appendChild(Object.assign(document.createElement('div'), { style: 'height:40px' }));
@@ -99,7 +100,7 @@
   /* ---------- منشئ الطبق ---------- */
   function viewBuilder(tenantId) {
     const t = T.tenants[tenantId];
-    const cfg = T.builders.pizza;
+    const cfg = T.builders[(t && t.builder) || 'pizza'] || T.builders.pizza;
     app.innerHTML = '';
     app.appendChild(header(cfg.name, t ? t.name : '', {
       onBack: () => { location.hash = `#/m/${tenantId}`; }
