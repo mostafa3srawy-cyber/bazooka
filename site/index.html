@@ -17,7 +17,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>بازوكا — فرايد تشيكن</title>
 <meta name="theme-color" content="#14100D">
-<meta name="bzk-version" content="v3.18-og">
+<meta name="bzk-version" content="v3.19-checkout">
 <meta http-equiv="cache-control" content="no-cache">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -254,9 +254,9 @@ footer a:hover{color:var(--y)}
 }
 </style>
 <style id="bzk-trial-css">
-.bzktrial{position:fixed;left:0;right:0;bottom:0;z-index:9999;background:#FFC400;color:#111;font:600 12.5px/1.4 system-ui,Tahoma,sans-serif;text-align:center;padding:7px 12px}
+.bzktrial{position:fixed;left:0;right:0;bottom:0;z-index:110;pointer-events:none;background:#FFC400;color:#111;font:600 12.5px/1.4 system-ui,Tahoma,sans-serif;text-align:center;padding:7px 12px}
 .bzktrial b{font-weight:800}
-body{padding-bottom:34px}
+body{padding-bottom:58px}
 </style>
 </head>
 <body>
@@ -560,6 +560,11 @@ function cardHTML(it){
 function cairoMin(){const p=new Intl.DateTimeFormat("en-GB",{timeZone:"Africa/Cairo",hour:"2-digit",minute:"2-digit",hour12:false}).format(new Date());const a=p.split(":");return (+a[0])*60+(+a[1]);}
 function hm(t){const m=/^(\d{1,2}):(\d{2})$/.exec(String(t||"").trim());return m?(+m[1])*60+(+m[2]):null;}
 function fmtT(t){const m=hm(t);if(m==null)return "";let h=Math.floor(m/60),mm=m%60;const ap=h<12?"ص":"م";let h12=h%12;if(h12===0)h12=12;return h12+(mm?":"+String(mm).padStart(2,"0"):"")+" "+ap;}
+function closedWarn(){
+  const b=BRS.find(x=>x.slug===BRANCH); const h=b?hoursState(b):null;
+  if(!h||h.open) return "";
+  return `<div class="closedwarn"><b>الفرع مقفول دلوقتي</b><span>مواعيده ${h.txt}${h.note?" · "+h.note:""} — تقدر تسجل الأوردر وهيتنفذ أول ما يفتح.</span></div>`;
+}
 function hoursState(b){
   const a=hm(b.open_from),z=hm(b.open_to);
   if(a==null||z==null)return null;
@@ -653,16 +658,19 @@ function pageCheckout(){
     <input required name="name" placeholder="الاسم" style="background:#1a1512;border:1px solid var(--line);border-radius:12px;padding:13px;color:#fff;font:inherit">
     <input required name="phone" inputmode="tel" placeholder="الموبايل" style="background:#1a1512;border:1px solid var(--line);border-radius:12px;padding:13px;color:#fff;font:inherit">
     <input required name="address" placeholder="العنوان" style="background:#1a1512;border:1px solid var(--line);border-radius:12px;padding:13px;color:#fff;font:inherit">
-    <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;background:#1a1512;border:1px solid var(--line);border-radius:12px;padding:12px 14px"><span style="font-size:13.5px;color:${BRANCH?"#fff":"#9d958a"}">${BRANCH?("الفرع: "+((BRS.find(b=>b.slug===BRANCH)||{}).name||"")):"اختار فرعك من قسم فروعنا الأول"}</span><a href="#/branches" style="color:var(--y);font-size:12.5px">${BRANCH?"غيّر":"اختار"}</a></div>
-    ${(function(){const b=BRS.find(x=>x.slug===BRANCH);const h=b?hoursState(b):null;if(!h)return "";return h.open?"":`<div class="closedwarn"><b>الفرع مقفول دلوقتي</b><span>مواعيده ${h.txt}${h.note?" · "+h.note:""} — تقدر تسجل الأوردر وهيتنفذ أول ما يفتح.</span></div>`;})()}
+    <div style="display:grid;gap:6px"><div style="font-size:12.5px;color:#9d958a">الفرع اللي هيستلم الأوردر</div>
+    <select id="brsel" required style="background:#1a1512;border:1px solid var(--line);border-radius:12px;padding:13px;color:#fff;font:inherit"><option value="">اختار فرعك…</option>${BRS.map(b=>`<option value="${b.slug}"${b.slug===BRANCH?" selected":""}>${b.name}${b.area?" — "+b.area:""}</option>`).join("")}</select></div>
+    <div id="clw">${closedWarn()}</div>
     <textarea name="notes" rows="2" placeholder="ملاحظات (اختياري)" style="background:#1a1512;border:1px solid var(--line);border-radius:12px;padding:13px;color:#fff;font:inherit"></textarea>
     <div style="display:flex;justify-content:space-between;font-weight:700;padding:6px 2px"><span>الإجمالي</span><span>${fmt(cartTotal())}</span></div>
     <button class="cta" type="submit" style="padding:15px">تأكيد الطلب</button>
     <a href="https://wa.me/201068361383" target="_blank" rel="noopener" class="ghost" style="text-align:center;padding:13px">أو اطلب على واتساب</a>
    </form></div></section>`;
+  const brsel=$("#brsel");
+  if(brsel) brsel.onchange=()=>{ BRANCH=brsel.value; if(BRANCH) localStorage.setItem("bzk_branch",BRANCH); else localStorage.removeItem("bzk_branch"); $("#clw").innerHTML=closedWarn(); };
   const IKEY=(self.crypto&&crypto.randomUUID)?crypto.randomUUID():(String(Date.now())+"-"+Math.random().toString(36).slice(2));
   $("#cof").onsubmit=async e=>{
-    e.preventDefault(); if(!BRANCH){toast("اختار فرعك من قسم فروعنا الأول");location.hash="#/branches";return;} const fd=new FormData(e.target); const btn=e.target.querySelector("button[type=submit]");
+    e.preventDefault(); const _bs=$("#brsel"); if(_bs) BRANCH=_bs.value; if(!BRANCH){toast("اختار فرعك الأول"); if(_bs) _bs.focus(); return;} const fd=new FormData(e.target); const btn=e.target.querySelector("button[type=submit]");
     btn.disabled=true; btn.textContent="جاري الإرسال...";
     try{
       const r=await fetch(SB.url+"/rest/v1/rpc/place_order",{method:"POST",headers:{apikey:SB.key,Authorization:"Bearer "+SB.key,"Content-Type":"application/json"},
