@@ -363,7 +363,7 @@
     <filter id="mottle2"><feTurbulence type="fractalNoise" baseFrequency="0.06" numOctaves="3" seed="17" stitchTiles="stitch"/><feColorMatrix type="saturate" values="0"/></filter>
   `;
 
-  function buildSVG(state, cfg, placing) {
+  function buildSVG(state, cfg, placing, animate) {
     const svg = el('svg', { viewBox: '0 0 400 400', id: 'dish', role: 'img', 'aria-label': 'الطبق' });
     const defs = el('defs'); defs.innerHTML = DEFS;
     svg.appendChild(defs);
@@ -406,7 +406,7 @@
         const art = ART.chicken(1);
         art.setAttribute('transform', `translate(${x.toFixed(1)},${y.toFixed(1)}) rotate(${(rp() * 40 - 20).toFixed(0)}) scale(${psc.toFixed(2)})`);
         art.setAttribute('filter', 'url(#soft)');
-        const wg = el('g', { class: 'pop' }); wg.appendChild(art); svg.appendChild(wg);
+        const wg = el('g', {}); wg.appendChild(art); svg.appendChild(wg);
       }
       svg.appendChild(el('path', { d: boxRect(X, Y, bw, bh, rx), fill: 'none', stroke: '#FFC400', 'stroke-width': 5, opacity: .95 }));
     }
@@ -542,7 +542,7 @@
           : (sel.p === 'half') ? (sel.side === 'l' ? { x: 0, y: 0, width: CX, height: 400 } : { x: CX, y: 0, width: 200, height: 400 })
             : { x: (sel.q === 0 || sel.q === 1) ? CX : 0, y: (sel.q === 0 || sel.q === 3) ? 0 : CY, width: 200, height: 200 };
         clipPaths.appendChild(Object.assign(el('clipPath', { id }), { innerHTML: `<rect x="${rq.x}" y="${rq.y}" width="${rq.width}" height="${rq.height}"/>` }));
-        const g = el('g', { 'clip-path': `url(#${id})`, class: 'pop' });
+        const g = el('g', { 'clip-path': `url(#${id})` }); if (animate) g.setAttribute('class','pop');
         const art = ART[t.art]((t.scale || 1.35) * (R / 150));
         art.setAttribute('transform', `translate(${CX},${CY})`);
         g.appendChild(art);
@@ -550,7 +550,7 @@
         return;
       }
       if (t.fixed) {
-        const g = el('g', { class: 'pop', filter: 'url(#soft)' });
+        const g = el('g', { filter: 'url(#soft)' }); if (animate) g.setAttribute('class','pop');
         t.fixed.forEach(f => {
           const fsc = (f.sc || 1) * (R / 150);
           const art = ART[t.art](1);
@@ -571,7 +571,7 @@
         g.appendChild(art);
         drawn++;
       });
-      if (g.childNodes.length) { g.setAttribute('class', 'pop'); gTop.appendChild(g); }
+      if (g.childNodes.length) { if (animate) g.setAttribute('class', 'pop'); gTop.appendChild(g); }
     });
     svg.appendChild(gTop);
     svg.appendChild(clipPaths);
@@ -649,14 +649,16 @@
     const stepsBar = document.createElement('div'); stepsBar.className = 'steps';
     const panel = document.createElement('div'); panel.className = 'panel';
     const bar = document.createElement('div'); bar.className = 'bar';
-    host.append(stage, ticket, stepsBar, panel, bar);
+    const sheet = document.createElement('div'); sheet.className = 'sheet';
+    sheet.append(stepsBar, panel);
+    host.append(stage, ticket, sheet, bar);
 
     function renderDish(animate) {
       const old = wrap.querySelector('svg');
-      const svg = buildSVG(state, cfg, !!placing);
+      const svg = buildSVG(state, cfg, !!placing, !!animate);
       if (old) old.remove();
       wrap.insertBefore(svg, chip);
-      if (animate) svg.classList.add('pop');
+      if (animate) { svg.style.animation='none'; }
       wrap.classList.toggle('placing', !!placing);
       if (placing) {
         const sel = state.toppings[placing.id];
@@ -787,19 +789,8 @@
         panel.appendChild(chips);
       }
 
-      const nav = document.createElement('div');
-      nav.style.cssText = 'display:flex;gap:9px;margin-top:18px';
-      if (state.step > 0) {
-        const p = document.createElement('button'); p.className = 'btn ghost'; p.textContent = 'السابق';
-        p.onclick = () => { state.step--; renderSteps(); renderPanel(); };
-        nav.appendChild(p);
-      }
-      if (state.step < steps.length - 1) {
-        const n = document.createElement('button'); n.className = 'btn'; n.textContent = 'التالي: ' + steps[state.step + 1].label;
-        n.onclick = () => { state.step++; renderSteps(); renderPanel(); };
-        nav.appendChild(n);
-      }
-      panel.appendChild(nav);
+      // في Carte الانتقال بالتابات فوق — مفيش أزرار تحت
+
     }
     function renderBar() {
       bar.innerHTML = '';
