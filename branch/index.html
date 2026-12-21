@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="bzk-version" content="b1.2-branch">
+<meta name="bzk-version" content="b1.3-alerts">
 <title>بازوكا — شاشة الفرع</title>
 <style>
 :root{--y:#FFC400;--bg:#0E0C0A;--card:#171310;--line:#2b241a;--tx:#F5F1E8;--mut:#9d958a;--ok:#4CAF50}
@@ -23,13 +23,22 @@ input{width:100%;background:#100d0a;border:1px solid var(--line);border-radius:1
 .big{font-size:26px;font-weight:800;color:var(--y)}
 .hide{display:none!important}
 .pill{display:inline-block;padding:3px 9px;border-radius:999px;font-size:12px;background:#2a2118;color:var(--y);border:1px solid #3a2f1f}
+.newbadge{display:inline-block;margin-inline-start:6px;padding:3px 9px;border-radius:999px;font-size:12px;font-weight:800;background:var(--y);color:#111;animation:pulse 1.6s infinite}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(255,196,0,.55)}50%{box-shadow:0 0 0 7px rgba(255,196,0,0)}}
+#bar{position:sticky;top:0;z-index:5;display:none;align-items:center;justify-content:space-between;gap:10px;background:var(--y);color:#111;border-radius:12px;padding:10px 14px;margin:12px 0 0;font-weight:800;box-shadow:0 8px 24px rgba(0,0,0,.45)}
+#bar.on{display:flex}
+#bar button{background:#111;color:var(--y);padding:8px 12px;border-radius:9px;font-size:13px}
+#bell{background:#171310;color:var(--y);border:1px solid var(--line);padding:8px 12px;font-size:13px}
+#bell.on{background:#233122;color:#9be29b;border-color:#2f4a2e}
+.toast{position:fixed;inset-inline:14px;bottom:16px;background:#171310;border:1px solid var(--y);border-radius:12px;padding:12px 14px;font-weight:700;z-index:20;display:none}
+.toast.on{display:block}
 </style>
 </head>
 <body>
 <div class="wrap">
   <header>
     <h1>بازوكا <b>شاشة الفرع</b></h1>
-    <div class="mut" id="who"></div>
+    <div style="display:flex;align-items:center;gap:8px"><div class="mut" id="who"></div><button id="bell" title="تشغيل الصوت والتنبيهات">تشغيل التنبيهات</button></div>
   </header>
   <div class="card" id="ask">
     <div class="mut" style="margin-bottom:8px">اكتب كود الفرع (مرة واحدة، هيتحفظ على الجهاز).</div>
@@ -37,7 +46,9 @@ input{width:100%;background:#100d0a;border:1px solid var(--line);border-radius:1
     <button style="margin-top:10px" id="go">تشغيل الشاشة</button>
     <div class="mut" id="msg" style="margin-top:8px"></div>
   </div>
+  <div id="bar"><span id="bartx"></span><button id="barclear">علّم الكل مقروء</button></div>
   <div id="list"></div>
+  <div class="toast" id="toast"></div>
 </div>
 <script>
 const SB={url:"https://gyxloebumzqnlzmaxyve.supabase.co",key:"sb_publishable_I4Rcf3atlBje7H_ehdevRw_GedA8fP6"};
@@ -45,53 +56,101 @@ const $=s=>document.querySelector(s);
 const money=n=>(Math.round(Number(n)||0)).toLocaleString("ar-EG")+" ج.م";
 const esc=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 let TOKEN=localStorage.getItem("bzk_branch_token")||"";
-let lastNew=0;
-function beep(){
+let seen=new Set(), primed=false, soundOn=false, audioCtx=null;
+
+function unlockSound(){
   try{
-    const C=window.AudioContext||window.webkitAudioContext; const c=new C();
-    const o=c.createOscillator(), g=c.createGain();
-    o.connect(g); g.connect(c.destination); o.type="sine"; o.frequency.value=880;
-    g.gain.setValueAtTime(0.001,c.currentTime);
-    g.gain.exponentialRampToValueAtTime(0.3,c.currentTime+0.02);
-    g.gain.exponentialRampToValueAtTime(0.001,c.currentTime+0.7);
-    o.start(); o.stop(c.currentTime+0.75);
+    const C=window.AudioContext||window.webkitAudioContext;
+    audioCtx=audioCtx||new C();
+    if(audioCtx.state==="suspended") audioCtx.resume();
+    soundOn=true; $("#bell").classList.add("on"); $("#bell").textContent="التنبيهات شغالة";
   }catch(e){}
 }
+function chime(times){
+  if(!soundOn||!audioCtx) return;
+  const t0=audioCtx.currentTime;
+  for(let i=0;i<Math.min(times,4);i++){
+    const t=t0+i*0.42, o=audioCtx.createOscillator(), g=audioCtx.createGain();
+    o.connect(g); g.connect(audioCtx.destination); o.type="sine";
+    o.frequency.setValueAtTime(i%2?1046:784,t);
+    g.gain.setValueAtTime(0.0001,t);
+    g.gain.exponentialRampToValueAtTime(0.32,t+0.02);
+    g.gain.exponentialRampToValueAtTime(0.0001,t+0.38);
+    o.start(t); o.stop(t+0.4);
+  }
+}
+function toast(msg,ms){
+  const el=$("#toast"); el.textContent=msg; el.classList.add("on");
+  clearTimeout(el._t); el._t=setTimeout(()=>el.classList.remove("on"),ms||4500);
+}
+function notify(title,body){
+  try{ if(window.Notification&&Notification.permission==="granted") new Notification(title,{body:body,icon:"../v1/hd/bazooka-mark.webp",tag:"bzk-order"}); }catch(e){}
+}
+function setTitle(n){ document.title=(n?"("+n+") ":"")+"بازوكا — شاشة الفرع"; }
+$("#bell").onclick=async()=>{
+  unlockSound(); chime(1);
+  try{ if(window.Notification&&Notification.permission==="default") await Notification.requestPermission(); }catch(e){}
+  const okN=window.Notification&&Notification.permission==="granted";
+  toast(okN?"التنبيهات شغالة: صوت + إشعار من المتصفح.":"الصوت شغال. إشعارات المتصفح مرفوضة من إعدادات الجهاز.",5000);
+};
 async function rpc(fn,body){
   const r=await fetch(SB.url+"/rest/v1/rpc/"+fn,{method:"POST",headers:{"apikey":SB.key,"Authorization":"Bearer "+SB.key,"Content-Type":"application/json"},body:JSON.stringify(body)});
   return r.json();
+}
+function render(rows){
+  if(!rows.length){ $("#list").innerHTML='<div class="card mut">مفيش أوردرات في آخر ٤٨ ساعة.</div>'; return; }
+  $("#list").innerHTML=rows.map(o=>'<div class="card '+(o.ack?"":"new")+'">'+
+    '<div class="row"><div><b class="big">#'+o.order_no+'</b> <span class="pill">'+esc(o.status)+'</span>'+(o.ack?"":'<span class="newbadge">مستني استلام</span>')+'</div>'+
+    '<div style="text-align:left"><b>'+money(o.total)+'</b><div class="mut">'+new Date(o.created_at).toLocaleTimeString("ar-EG")+'</div></div></div>'+
+    '<div class="row"><span>'+esc(o.customer_name)+' · '+esc(o.phone)+'</span></div>'+
+    '<div class="mut">'+esc(o.address||"")+(o.notes?(" · "+esc(o.notes)):"")+'</div>'+
+    '<div class="items">'+(o.items||[]).map(i=>esc(i.name)+(i.size?(" ("+esc(i.size)+")"):"")+' × '+i.qty).join("<br>")+'</div>'+
+    '<div style="margin-top:10px">'+(o.ack?'<button class="done" disabled>تم الاستلام ✓</button>':'<button data-ack="'+o.order_no+'">استلمت الأوردر</button>')+'</div>'+
+  '</div>').join("");
+  document.querySelectorAll("[data-ack]").forEach(b=>b.onclick=async()=>{
+    b.disabled=true; b.textContent="...";
+    const r=await rpc("ack_order",{p_token:TOKEN,p_order_no:Number(b.dataset.ack)});
+    if(r&&r.ok){ b.className="done"; b.textContent="تم الاستلام ✓"; refresh(); }
+    else { b.disabled=false; b.textContent="حاول تاني"; }
+  });
 }
 async function refresh(){
   if(!TOKEN) return;
   try{
     const info=await rpc("branch_info",{p_token:TOKEN});
     if(!info){ $("#msg").textContent="كود الفرع غلط."; localStorage.removeItem("bzk_branch_token"); TOKEN=""; return; }
-    $("#who").textContent=info.name;
-    $("#ask").classList.add("hide");
-    const rows=await rpc("branch_orders",{p_token:TOKEN});
-    const fresh=(rows||[]).filter(o=>!o.ack);
-    if(fresh.length>lastNew){ if(lastNew>=0) beep(); lastNew=fresh.length; }
-    if(!rows||!rows.length){ $("#list").innerHTML='<div class="card mut">مفيش أوردرات في آخر ٤٨ ساعة.</div>'; return; }
-    $("#list").innerHTML=rows.map(o=>'<div class="card '+(o.ack?"":"new")+'">'+
-      '<div class="row"><div><b class="big">#'+o.order_no+'</b> <span class="pill">'+esc(o.status)+'</span></div>'+
-      '<div style="text-align:left"><b>'+money(o.total)+'</b><div class="mut">'+new Date(o.created_at).toLocaleTimeString("ar-EG")+'</div></div></div>'+
-      '<div class="row"><span>'+esc(o.customer_name)+' · '+esc(o.phone)+'</span></div>'+
-      '<div class="mut">'+esc(o.address||"")+(o.notes?(" · "+esc(o.notes)):"")+'</div>'+
-      '<div class="items">'+(o.items||[]).map(i=>esc(i.name)+(i.size?(" ("+esc(i.size)+")"):"")+' × '+i.qty).join("<br>")+'</div>'+
-      '<div style="margin-top:10px">'+(o.ack?'<button class="done" disabled>تم الاستلام ✓</button>':'<button data-ack="'+o.order_no+'">استلمت الأوردر</button>')+'</div>'+
-    '</div>').join("");
-    document.querySelectorAll("[data-ack]").forEach(b=>b.onclick=async()=>{
-      b.disabled=true; b.textContent="...";
-      const r=await rpc("ack_order",{p_token:TOKEN,p_order_no:Number(b.dataset.ack)});
-      if(r&&r.ok){ b.className="done"; b.textContent="تم الاستلام ✓"; refresh(); } else { b.disabled=false; b.textContent="حاول تاني"; }
-    });
+    $("#who").textContent=info.name; $("#ask").classList.add("hide");
+    const rows=(await rpc("branch_orders",{p_token:TOKEN}))||[];
+    const fresh=rows.filter(o=>!o.ack);
+    const newOnes=fresh.filter(o=>!seen.has(o.order_no));
+    rows.forEach(o=>seen.add(o.order_no));
+    if(primed&&newOnes.length){
+      chime(newOnes.length);
+      const o=newOnes[0];
+      toast("أوردر جديد #"+o.order_no+" · "+money(o.total),7000);
+      notify("أوردر جديد #"+o.order_no,(o.customer_name||"")+" · "+money(o.total));
+    }
+    primed=true; setTitle(fresh.length);
+    const bar=$("#bar");
+    if(fresh.length){ bar.classList.add("on"); $("#bartx").textContent="عندك "+fresh.length+" أوردر مستني استلام"; }
+    else bar.classList.remove("on");
+    render(rows);
   }catch(e){}
 }
-$("#go").onclick=()=>{ TOKEN=$("#tk").value.trim(); localStorage.setItem("bzk_branch_token",TOKEN); lastNew=-1; refresh(); };
+$("#barclear").onclick=async()=>{
+  const rows=(await rpc("branch_orders",{p_token:TOKEN}))||[];
+  const fresh=rows.filter(o=>!o.ack);
+  for(const o of fresh){ await rpc("ack_order",{p_token:TOKEN,p_order_no:Number(o.order_no)}); }
+  toast("اتعلّم "+fresh.length+" أوردر كمستلم.",3000);
+  refresh();
+};
+$("#go").onclick=()=>{ TOKEN=$("#tk").value.trim(); localStorage.setItem("bzk_branch_token",TOKEN); seen=new Set(); primed=false; unlockSound(); refresh(); };
 const HT=(location.hash||"").replace("#","").trim();
-if(HT && HT!==TOKEN){ TOKEN=HT; localStorage.setItem("bzk_branch_token",TOKEN); lastNew=-1; }
+if(HT && HT!==TOKEN){ TOKEN=HT; localStorage.setItem("bzk_branch_token",TOKEN); }
 if(TOKEN) refresh();
 setInterval(refresh,15000);
+document.addEventListener("visibilitychange",()=>{ if(!document.hidden) refresh(); });
+document.addEventListener("click",()=>{ if(!soundOn) unlockSound(); },{once:true});
 </script>
 </body>
 </html>
