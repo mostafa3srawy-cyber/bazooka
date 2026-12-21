@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <link rel="icon" href="../v1/hd/bazooka-mark.webp">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="bzk-version" content="b1.7-age">
+<meta name="bzk-version" content="b1.8-print">
 <title>بازوكا — شاشة الفرع</title>
 <style>
 :root{--y:#FFC400;--bg:#0E0C0A;--card:#171310;--line:#2b241a;--tx:#F5F1E8;--mut:#9d958a;--ok:#4CAF50}
@@ -82,6 +82,20 @@ function ageTxt(iso){
   const h=Math.floor(m/60); return "من "+h+" ساعة"+(m%60?" و"+(m%60)+" د":"");
 }
 function ageCls(iso){const m=(Date.now()-new Date(iso).getTime())/60000;return m<5?"":(m<10?"warn":"late");}
+let LASTALL=[];
+function printOrder(o){
+  const w=window.open("","_blank","width=380,height=640");
+  if(!w){ toast("المتصفح منع نافذة الطباعة — اسمح بالنوافذ المنبثقة.",4500); return; }
+  const rows=(o.items||[]).map(i=>'<tr><td>'+esc(i.name||"")+(i.size?" ("+esc(i.size)+")":"")+'</td><td style="width:52px">'+i.qty+'</td></tr>').join("");
+  w.document.write('<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>#'+o.order_no+'</title><style>body{font-family:system-ui,Tahoma,sans-serif;padding:14px;color:#000}h1{font-size:20px;margin:0 0 4px}table{width:100%;border-collapse:collapse;font-size:14px;margin-top:8px}td,th{border-bottom:1px dashed #999;padding:6px 2px;text-align:right}.mut{font-size:12px;color:#444;margin-top:3px}.big{font-size:16px;font-weight:800;margin-top:8px}</style></head><body>'+
+    '<h1>بازوكا — أوردر #'+o.order_no+'</h1><div class="mut">'+new Date(o.created_at).toLocaleString("ar-EG")+' · '+esc(o.status)+'</div>'+
+    '<div class="big">'+esc(o.customer_name||"")+' · '+esc(o.phone||"")+'</div>'+
+    '<div class="mut">'+esc(o.address||"")+'</div>'+(o.notes?'<div class="mut">ملاحظات: '+esc(o.notes)+'</div>':'')+
+    '<table><thead><tr><th>الصنف</th><th>الكمية</th></tr></thead><tbody>'+rows+'</tbody></table>'+
+    '<div class="big">الإجمالي: '+money(o.total)+'</div>'+
+    '<scr'+'ipt>window.onload=function(){window.print();};</scr'+'ipt></body></html>');
+  w.document.close();
+}
 
 function unlockSound(){
   try{
@@ -129,6 +143,11 @@ function passes(o){
   return !(o.status==="تم التسليم"||o.status==="ملغي");
 }
 function render(all){
+  LASTALL=all;
+  const cnt={active:0,new:0,done:0,all:all.length};
+  all.forEach(o=>{ if(!o.ack) cnt.new++; if(o.status==="تم التسليم"||o.status==="ملغي") cnt.done++; else cnt.active++; });
+  const lbl={active:"الجارية",new:"المستنية",done:"المنتهية",all:"الكل"};
+  document.querySelectorAll("#chips button").forEach(b=>{ b.textContent=lbl[b.dataset.f]+" ("+(cnt[b.dataset.f]||0)+")"; });
   const rows=all.filter(passes);
   if(!all.length){ $("#list").innerHTML='<div class="card mut">مفيش أوردرات في آخر ٤٨ ساعة.</div>'; return; }
   if(!rows.length){ $("#list").innerHTML='<div class="card mut">مفيش أوردرات في الفلتر ده. جرّب «الكل».</div>'; return; }
@@ -140,7 +159,8 @@ function render(all){
     '<div class="mut" style="margin-top:6px">'+(o.items||[]).length+' صنف · '+((o.items||[]).reduce((a,i)=>a+(Number(i.qty)||0),0))+' قطعة</div><div class="items">'+(o.items||[]).map(i=>esc(i.name)+(i.size?(" ("+esc(i.size)+")"):"")+' × '+i.qty).join("<br>")+'</div>'+
     '<div class="acts">'+(o.ack?'<button class="done" disabled>تم الاستلام ✓</button>':'<button data-ack="'+o.order_no+'">استلمت الأوردر</button>')+
       (nextStatus(o.status)?'<button class="step" data-st="'+o.order_no+'" data-to="'+esc(nextStatus(o.status))+'">التالي: '+esc(nextStatus(o.status))+'</button>':'')+
-      (o.status==="تم التسليم"||o.status==="ملغي"?'':'<button class="cancel" data-st="'+o.order_no+'" data-to="ملغي">إلغاء</button>')+'</div>'+
+      (o.status==="تم التسليم"||o.status==="ملغي"?'':'<button class="cancel" data-st="'+o.order_no+'" data-to="ملغي">إلغاء</button>')+
+      '<button class="ghost" data-pr="'+o.order_no+'" style="background:transparent;border:1px solid var(--line);color:var(--tx)">اطبع</button></div>'+
   '</div>').join("");
   document.querySelectorAll("[data-st]").forEach(b=>b.onclick=async()=>{
     const to=b.dataset.to;
@@ -149,6 +169,11 @@ function render(all){
     const r=await rpc("set_order_status",{p_token:TOKEN,p_order_no:Number(b.dataset.st),p_status:to});
     if(r&&r.ok){ toast("الأوردر #"+b.dataset.st+" بقى: "+to,3500); refresh(); }
     else { b.disabled=false; b.textContent=old; toast("مش عارف أغيّر الحالة. حاول تاني.",3500); }
+  });
+  document.querySelectorAll("[data-pr]").forEach(b=>b.onclick=e=>{
+    e.stopPropagation();
+    const o=LASTALL.find(x=>String(x.order_no)===String(b.dataset.pr));
+    if(o) printOrder(o);
   });
   document.querySelectorAll("[data-ack]").forEach(b=>b.onclick=async()=>{
     b.disabled=true; b.textContent="...";
