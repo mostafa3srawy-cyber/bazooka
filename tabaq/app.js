@@ -102,9 +102,11 @@
     const t = T.tenants[tenantId];
     const cfg = T.builders[(t && t.builder) || 'pizza'] || T.builders.pizza;
     app.innerHTML = '';
-    app.appendChild(header(cfg.name, t ? t.name : '', {
+    const hdrEl = header(cfg.name, t ? t.name : '', {
       onBack: () => { location.hash = `#/m/${tenantId}`; }
-    }));
+    });
+    hdrEl.classList.add('onstage');
+    app.appendChild(hdrEl);
     const host = document.createElement('div');
     app.appendChild(host);
 
