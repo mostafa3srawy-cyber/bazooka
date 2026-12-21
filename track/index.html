@@ -2,8 +2,9 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
+<link rel="icon" href="../v1/hd/bazooka-mark.webp">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="bzk-version" content="t1.0-track">
+<meta name="bzk-version" content="t1.1-track">
 <title>بازوكا — متابعة الطلب</title>
 <style>
 :root{--y:#FFC400;--bg:#0E0C0A;--card:#171310;--line:#2b241a;--tx:#F5F1E8;--mut:#9d958a}
@@ -41,7 +42,10 @@ const SB={url:"https://gyxloebumzqnlzmaxyve.supabase.co",key:"sb_publishable_I4R
 const $=s=>document.querySelector(s);
 const money=n=>(Math.round(Number(n)||0)).toLocaleString("ar-EG")+" ج.م";
 const esc=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+let _auto=setInterval(reload,20000);
 const STEPS=["قيد التأكيد","تم التأكيد","قيد التحضير","خرج للتوصيل","تم التسليم"];
+let LAST="";
+async function reload(){ if(!LAST) return; try{ const r=await fetch(SB.url+"/rest/v1/rpc/track_order",{method:"POST",headers:{apikey:SB.key,Authorization:"Bearer "+SB.key,"Content-Type":"application/json"},body:JSON.stringify({p_token:LAST})}); const d=await r.json(); if(d&&d.order_no) render(d); }catch(e){} }
 function render(o){
   const idx=Math.max(0,STEPS.indexOf(o.status));
   $("#ask").classList.add("hide");
@@ -61,6 +65,7 @@ function render(o){
 async function load(t){
   $("#msg").textContent="";
   if(!t||t.length<16){$("#msg").textContent="رقم المتابعة ناقص.";return;}
+  LAST=t;
   try{
     const r=await fetch(SB.url+"/rest/v1/rpc/track_order",{method:"POST",headers:{"apikey":SB.key,"Authorization":"Bearer "+SB.key,"Content-Type":"application/json"},body:JSON.stringify({p_token:t})});
     const d=await r.json();
