@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="bzk-version" content="b1.0-branch">
+<title>بازوكا — شاشة الفرع</title>
+<style>
+:root{--y:#FFC400;--bg:#0E0C0A;--card:#171310;--line:#2b241a;--tx:#F5F1E8;--mut:#9d958a;--ok:#4CAF50}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font-family:system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;padding:14px}
+.wrap{max-width:760px;margin:0 auto}
+header{display:flex;justify-content:space-between;align-items:center;gap:10px;padding-bottom:10px;border-bottom:1px solid var(--line)}
+h1{font-size:18px;margin:0}h1 b{color:var(--y)}
+.mut{color:var(--mut);font-size:13px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-top:12px}
+.new{border-color:var(--y);box-shadow:0 0 0 1px #ffc40033}
+.row{display:flex;justify-content:space-between;gap:10px;padding:5px 0}
+.items{font-size:13.5px;color:#d9d2c6;margin-top:6px;line-height:1.8}
+button{cursor:pointer;border:0;border-radius:10px;padding:10px 16px;background:var(--y);color:#111;font-weight:700}
+button.done{background:#233122;color:#9be29b;border:1px solid #2f4a2e}
+input{width:100%;background:#100d0a;border:1px solid var(--line);border-radius:10px;padding:12px;color:var(--tx);font:inherit}
+.big{font-size:26px;font-weight:800;color:var(--y)}
+.pill{display:inline-block;padding:3px 9px;border-radius:999px;font-size:12px;background:#2a2118;color:var(--y);border:1px solid #3a2f1f}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>بازوكا <b>شاشة الفرع</b></h1>
+    <div class="mut" id="who"></div>
+  </header>
+  <div class="card" id="ask">
+    <div class="mut" style="margin-bottom:8px">اكتب كود الفرع (مرة واحدة، هيتحفظ على الجهاز).</div>
+    <input id="tk" placeholder="كود الفرع">
+    <button style="margin-top:10px" id="go">تشغيل الشاشة</button>
+    <div class="mut" id="msg" style="margin-top:8px"></div>
+  </div>
+  <div id="list"></div>
+</div>
+<script>
+const SB={url:"https://gyxloebumzqnlzmaxyve.supabase.co",key:"sb_publishable_I4Rcf3atlBje7H_ehdevRw_GedA8fP6"};
+const $=s=>document.querySelector(s);
+const money=n=>(Math.round(Number(n)||0)).toLocaleString("ar-EG")+" ج.م";
+const esc=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+let TOKEN=localStorage.getItem("bzk_branch_token")||"";
+let lastNew=0;
+function beep(){
+  try{
+    const C=window.AudioContext||window.webkitAudioContext; const c=new C();
+    const o=c.createOscillator(), g=c.createGain();
+    o.connect(g); g.connect(c.destination); o.type="sine"; o.frequency.value=880;
+    g.gain.setValueAtTime(0.001,c.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.3,c.currentTime+0.02);
+    g.gain.exponentialRampToValueAtTime(0.001,c.currentTime+0.7);
+    o.start(); o.stop(c.currentTime+0.75);
+  }catch(e){}
+}
+async function rpc(fn,body){
+  const r=await fetch(SB.url+"/rest/v1/rpc/"+fn,{method:"POST",headers:{"apikey":SB.key,"Authorization":"Bearer "+SB.key,"Content-Type":"application/json"},body:JSON.stringify(body)});
+  return r.json();
+}
+async function refresh(){
+  if(!TOKEN) return;
+  try{
+    const info=await rpc("branch_info",{p_token:TOKEN});
+    if(!info){ $("#msg").textContent="كود الفرع غلط."; localStorage.removeItem("bzk_branch_token"); TOKEN=""; return; }
+    $("#who").textContent=info.name;
+    $("#ask").classList.add("hide");
+    const rows=await rpc("branch_orders",{p_token:TOKEN});
+    const fresh=(rows||[]).filter(o=>!o.ack);
+    if(fresh.length>lastNew){ if(lastNew>=0) beep(); lastNew=fresh.length; }
+    if(!rows||!rows.length){ $("#list").innerHTML='<div class="card mut">مفيش أوردرات في آخر ٤٨ ساعة.</div>'; return; }
+    $("#list").innerHTML=rows.map(o=>'<div class="card '+(o.ack?"":"new")+'">'+
+      '<div class="row"><div><b class="big">#'+o.order_no+'</b> <span class="pill">'+esc(o.status)+'</span></div>'+
+      '<div style="text-align:left"><b>'+money(o.total)+'</b><div class="mut">'+new Date(o.created_at).toLocaleTimeString("ar-EG")+'</div></div></div>'+
+      '<div class="row"><span>'+esc(o.customer_name)+' · '+esc(o.phone)+'</span></div>'+
+      '<div class="mut">'+esc(o.address||"")+(o.notes?(" · "+esc(o.notes)):"")+'</div>'+
+      '<div class="items">'+(o.items||[]).map(i=>esc(i.name)+(i.size?(" ("+esc(i.size)+")"):"")+' × '+i.qty).join("<br>")+'</div>'+
+      '<div style="margin-top:10px">'+(o.ack?'<button class="done" disabled>تم الاستلام ✓</button>':'<button data-ack="'+o.order_no+'">استلمت الأوردر</button>')+'</div>'+
+    '</div>').join("");
+    document.querySelectorAll("[data-ack]").forEach(b=>b.onclick=async()=>{
+      b.disabled=true; b.textContent="...";
+      const r=await rpc("ack_order",{p_token:TOKEN,p_order_no:Number(b.dataset.ack)});
+      if(r&&r.ok){ b.className="done"; b.textContent="تم الاستلام ✓"; refresh(); } else { b.disabled=false; b.textContent="حاول تاني"; }
+    });
+  }catch(e){}
+}
+$("#go").onclick=()=>{ TOKEN=$("#tk").value.trim(); localStorage.setItem("bzk_branch_token",TOKEN); lastNew=-1; refresh(); };
+if(TOKEN) refresh();
+setInterval(refresh,15000);
+</script>
+</body>
+</html>
