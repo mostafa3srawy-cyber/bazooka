@@ -514,6 +514,7 @@ const routes={"":"home","menu":"menu","combos":"combos","branches":"branches","a
 function parse(){const h=location.hash.replace(/^#\/?/,"");const [p,q]=h.split("?");const seg=p.split("/").filter(Boolean);return{page:routes[seg[0]||""]||"home",arg:seg[1]||"",qs:new URLSearchParams(q||"")};}
 function go(){
   const {page,arg}=parse();
+  if(page!=="menu"){ document.body.classList.remove("hasSel"); const _sb=$("#selbar"); if(_sb) _sb.classList.remove("on"); }
   $$("[data-nav]").forEach(a=>a.classList.toggle("act",a.dataset.nav===page));
   window.scrollTo({top:0,behavior:"instant"});
   ({home:pageHome,menu:pageMenu,combos:pageCombos,branches:pageBranches,about:pageAbout,contact:pageContact,meal:pageMeal,checkout:pageCheckout})[page](arg);
