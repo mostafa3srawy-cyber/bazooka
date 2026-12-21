@@ -140,6 +140,22 @@ body.bagopen #bagp{transform:translateY(0)}
 .bagf .go:active{transform:scale(.98)}
 .empty{text-align:center;color:#8a8a8a;padding:34px 10px;font-size:14px}
 
+
+/* ---------- sticky selection bar ---------- */
+#selbar{position:fixed;inset-inline:12px;bottom:12px;z-index:95;display:flex;align-items:center;gap:10px;
+ background:rgba(26,21,18,.96);border:1px solid rgba(255,196,0,.45);border-radius:18px;padding:10px 12px;
+ box-shadow:0 18px 44px rgba(0,0,0,.5);transform:translateY(140%);transition:transform .34s cubic-bezier(.22,1,.36,1);
+ backdrop-filter:blur(12px)}
+#selbar.on{transform:translateY(0)}
+#selbar img{width:44px;height:44px;object-fit:contain;flex:none}
+#selinfo{flex:1;min-width:0}
+#selinfo b{display:block;font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#selinfo span{font-size:12px;color:var(--y)}
+#selbar button{border-radius:12px;padding:9px 14px;font-size:13px;font-weight:700;flex:none}
+#selAdd{background:var(--y);color:#111}
+#selGo{background:rgba(255,255,255,.1);color:#fff}
+body.hasSel{padding-bottom:96px}
+
 /* ---------- toast ---------- */
 #toast{position:fixed;bottom:26px;inset-inline:0;margin-inline:auto;width:max-content;max-width:88vw;background:var(--y);color:#111;font-weight:700;padding:11px 20px;border-radius:999px;z-index:200;opacity:0;transform:translateY(16px);transition:opacity .28s,transform .28s;pointer-events:none;font-size:13.5px}
 #toast.on{opacity:1;transform:none}
@@ -197,6 +213,7 @@ footer a:hover{color:var(--y)}
   <div class="bagf"><div class="bagtot"><span>الإجمالي</span><span id="bagTot">0 ج.م</span></div>
   <button class="go" id="bagGo">كمّل الطلب</button></div>
 </div>
+<div id="selbar" aria-live="polite"><img id="selImg" src="" alt=""><div id="selinfo"><b id="selName"></b><span id="selPrice"></span></div><button id="selAdd">أضف</button><button id="selGo">كمّل الطلب</button></div>
 <div id="toast"></div>
 <script>
 /* ===== بازوكا — الموقع المتكامل ===== */
@@ -275,6 +292,7 @@ function addToCart(bzk,srcEl){
   const it=byBzk(bzk); if(!it) return;
   const card=srcEl?.closest(".card,.combo")||srcEl;
   if(card) flyToCart([card],bzk); else {addToCartSilent(bzk);bumpBadge();renderBag();}
+  setSel(bzk);
   toast("اتضاف للسلة · "+it.name);
 }
 function setQty(k,d){ const x=CART.find(c=>c.k===k); if(!x) return; x.q+=d; if(x.q<=0) CART=CART.filter(c=>c.k!==k); saveCart(); renderBag(); bumpBadge(); }
@@ -289,6 +307,15 @@ function openBag(){document.body.classList.add("bagopen");$("#bagp").setAttribut
 function closeBag(){document.body.classList.remove("bagopen");$("#bagp").setAttribute("aria-hidden","true");}
 let tt;
 function toast(m){const t=$("#toast");t.textContent=m;t.classList.add("on");clearTimeout(tt);tt=setTimeout(()=>t.classList.remove("on"),1900);}
+
+
+/* ---------- sticky selection ---------- */
+let SEL=null;
+function setSel(bzk){
+  const it=byBzk(bzk); if(!it) return; SEL=it;
+  $("#selImg").src=imgFor(it.bzk); $("#selName").textContent=it.name; $("#selPrice").textContent=fmt(it.price);
+  $("#selbar").classList.add("on"); document.body.classList.add("hasSel");
+}
 
 /* ---------- router ---------- */
 const routes={"":"home","menu":"menu","combos":"combos","branches":"branches","about":"about","contact":"contact","meal":"meal","checkout":"checkout"};
@@ -427,6 +454,8 @@ addEventListener("scroll",()=>{ $("#nav").classList.toggle("on",scrollY>24); },{
 addEventListener("hashchange",go);
 $("#bagBtn").onclick=openBag; $("#bagClose").onclick=closeBag; $("#bagbd").onclick=closeBag;
 $("#bagGo").onclick=()=>{closeBag();location.hash="#/checkout";};
+$("#selAdd").onclick=()=>{ if(SEL){ flyToCart([$("#selbar img")],SEL.bzk); } };
+$("#selGo").onclick=()=>{ closeBag(); location.hash="#/checkout"; };
 $("#bagList").addEventListener("click",e=>{const b=e.target.closest("[data-q]"); if(b) setQty(b.dataset.k,+b.dataset.q);});
 $("#burger").onclick=()=>{const n=$(".navlinks");n.style.display=n.style.display==="flex"?"":"flex";n.style.position="absolute";n.style.top="60px";n.style.insetInline="16px";n.style.flexDirection="column";n.style.background="#1a1512";n.style.padding="16px";n.style.borderRadius="16px";};
 $("#waTop").href="https://wa.me/201068361383?text="+encodeURIComponent("مرحبا بازوكا، عايز أطلب");
