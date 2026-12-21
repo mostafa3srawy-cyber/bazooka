@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="bzk-version" content="a1.4-admin">
+<meta name="bzk-version" content="a1.5-hours">
 <title>بازوكا — لوحة التحكم</title>
 <style>
 :root{--y:#FFC400;--bg:#0E0C0A;--card:#171310;--line:#2b241a;--tx:#F5F1E8;--mut:#9d958a}
@@ -35,6 +35,11 @@ tr:hover td{background:#1d1813}
 .hide{display:none!important}
 .icard{border:1px solid var(--line);border-radius:12px;padding:12px;margin-top:10px;background:#100d0a}
 @media(max-width:720px){
+ html,body{overflow-x:hidden;max-width:100%}
+ input,select,textarea{max-width:100%;min-width:0}
+ table td{flex-wrap:wrap}
+ table td input{width:100%}
+ input[type=time]{min-width:0;padding:9px}
  h1{font-size:15px}
  header{flex-wrap:wrap}
  table,tbody,tr,td,thead,th{display:block}
@@ -161,23 +166,40 @@ async function loadItems(){
 async function loadBranches(){
   const p=$("#pane-branches"); p.innerHTML="<p class='mut'>جاري التحميل…</p>";
   try{
-    const rows=await api("/rest/v1/branches?select=id,slug,name,area,address&order=name&limit=200");
+    const rows=await api("/rest/v1/branches?select=id,slug,name,area,address,open_from,open_to,hours_note&order=name&limit=200");
     let toks={};
     try{ const t=await api("/rest/v1/rpc/admin_branch_tokens",{method:"POST",body:"{}"}); (t||[]).forEach(x=>toks[x.slug]=x.token); }catch(e){}
     p.innerHTML=`<div class="row" style="justify-content:space-between"><h2 style="margin:0;font-size:17px">الفروع (${rows.length})</h2></div>
-    <div style="overflow:auto;margin-top:10px"><table><thead><tr><th>الفرع</th><th>المنطقة</th><th>العنوان</th><th></th></tr></thead><tbody>
-    ${rows.map(b=>`<tr><td data-l="الفرع"><input data-n="${b.id}" value="${esc(b.name)}" style="max-width:180px"></td><td data-l="المنطقة"><input data-a="${b.id}" value="${esc(b.area||"")}" style="max-width:140px"></td><td data-l="العنوان"><input data-ad="${b.id}" value="${esc(b.address||"")}"></td><td><button class="ghost" data-bs="${b.id}">حفظ</button>${toks[b.slug]?`<div class="mut" style="margin-top:6px"><a href="../../branch/#${toks[b.slug]}" target="_blank" style="color:var(--y)">شاشة الفرع ↗</a></div>`:""}</td></tr>`).join("")}
+    <div style="overflow:auto;margin-top:10px"><table><thead><tr><th>الفرع</th><th>المنطقة</th><th>العنوان</th><th>يفتح</th><th>يقفل</th><th>ملاحظة المواعيد</th><th></th></tr></thead><tbody>
+    ${rows.map(b=>`<tr><td data-l="الفرع"><input data-n="${b.id}" value="${esc(b.name)}" style="max-width:180px"></td><td data-l="المنطقة"><input data-a="${b.id}" value="${esc(b.area||"")}" style="max-width:140px"></td><td data-l="العنوان"><input data-ad="${b.id}" value="${esc(b.address||"")}"></td>
+    <td data-l="يفتح"><input type="time" data-of="${b.id}" value="${b.open_from||""}" style="max-width:120px"></td>
+    <td data-l="يقفل"><input type="time" data-ot="${b.id}" value="${b.open_to||""}" style="max-width:120px"></td>
+    <td data-l="ملاحظة"><input data-hn="${b.id}" value="${esc(b.hours_note||"")}" placeholder="مثال: الجمعة من ٢ الظهر" style="max-width:190px"></td>
+    <td><button class="ghost" data-bs="${b.id}">حفظ</button>${toks[b.slug]?`<div class="mut" style="margin-top:6px"><a href="../../branch/#${toks[b.slug]}" target="_blank" style="color:var(--y)">شاشة الفرع ↗</a></div>`:""}</td></tr>`).join("")}
     </tbody></table></div>
+    <div class="card" style="margin-top:14px"><h3 style="margin:0 0 10px;font-size:15px">مواعيد موحّدة لكل الفروع</h3>
+      <div class="mut" style="margin-bottom:8px">لو كل الفروع بنفس المواعيد، اكتبها هنا واضغط «طبّق على الكل».</div>
+      <div style="display:grid;gap:8px;grid-template-columns:1fr 1fr 2fr auto"><input type="time" id="bf"><input type="time" id="bt"><input id="bn" placeholder="ملاحظة (اختياري)"><button id="ball">طبّق على الكل</button></div>
+      <div class="mut" id="ballmsg" style="margin-top:8px"></div></div>
     <div class="card" style="margin-top:14px"><h3 style="margin:0 0 10px;font-size:15px">إضافة فرع</h3>
       <div style="display:grid;gap:8px;grid-template-columns:1fr 1fr 1fr auto"><input id="nn" placeholder="اسم الفرع"><input id="na" placeholder="المنطقة"><input id="nad" placeholder="العنوان"><button id="addb">إضافة</button></div></div>`;
     p.querySelectorAll("[data-bs]").forEach(b=>b.onclick=async()=>{
       const id=b.dataset.bs;
-      await api("/rest/v1/branches?id=eq."+id,{method:"PATCH",headers:hdr({"Prefer":"return=minimal"}),body:JSON.stringify({name:p.querySelector('[data-n="'+id+'"]').value,area:p.querySelector('[data-a="'+id+'"]').value,address:p.querySelector('[data-ad="'+id+'"]').value})});
+      await api("/rest/v1/branches?id=eq."+id,{method:"PATCH",headers:hdr({"Prefer":"return=minimal"}),body:JSON.stringify({name:p.querySelector('[data-n="'+id+'"]').value,area:p.querySelector('[data-a="'+id+'"]').value,address:p.querySelector('[data-ad="'+id+'"]').value,open_from:p.querySelector('[data-of="'+id+'"]').value||null,open_to:p.querySelector('[data-ot="'+id+'"]').value||null,hours_note:p.querySelector('[data-hn="'+id+'"]').value.trim()||null})});
       b.textContent="تم"; setTimeout(()=>b.textContent="حفظ",1200);});
     $("#addb").onclick=async()=>{
       const name=$("#nn").value.trim(); if(!name)return;
       await api("/rest/v1/branches",{method:"POST",headers:hdr({"Prefer":"return=minimal"}),body:JSON.stringify({slug:"br-"+Date.now(),name,area:$("#na").value,address:$("#nad").value})});
       loadBranches();};
+    $("#ball").onclick=async()=>{
+      const f=$("#bf").value, t=$("#bt").value, n=$("#bn").value.trim();
+      if(!f||!t){ $("#ballmsg").textContent="اكتب وقت الفتح ووقت القفل الأول."; return; }
+      $("#ballmsg").textContent="جاري التطبيق…";
+      await api("/rest/v1/branches?slug=not.is.null",{method:"PATCH",headers:hdr({"Prefer":"return=minimal"}),body:JSON.stringify({open_from:f,open_to:t,hours_note:n||null})});
+      p.querySelectorAll("[data-of]").forEach(i=>i.value=f);
+      p.querySelectorAll("[data-ot]").forEach(i=>i.value=t);
+      p.querySelectorAll("[data-hn]").forEach(i=>i.value=n);
+      $("#ballmsg").textContent="اتطبّقت على "+rows.length+" فرع.";};
   }catch(err){p.innerHTML="<p class='err'>"+esc(err.message)+"</p>";}
 }
 
