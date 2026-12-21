@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="bzk-version" content="a1.2-admin">
+<meta name="bzk-version" content="a1.3-admin">
 <title>بازوكا — لوحة التحكم</title>
 <style>
 :root{--y:#FFC400;--bg:#0E0C0A;--card:#171310;--line:#2b241a;--tx:#F5F1E8;--mut:#9d958a}
@@ -87,7 +87,7 @@ const SB={url:"https://gyxloebumzqnlzmaxyve.supabase.co",key:"sb_publishable_I4R
 const ADMIN_EMAIL="mostafa3srawy@gmail.com";
 let S=JSON.parse(localStorage.getItem("bzk_admin")||"null");
 const $=s=>document.querySelector(s);
-const money=n=>(Number(n)||0).toLocaleString("ar-EG")+" ج.م";
+const money=n=>Math.round(Number(n)||0).toLocaleString("ar-EG")+" ج.م";
 const esc=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 function hdr(extra){return Object.assign({"apikey":SB.key,"Authorization":"Bearer "+(S?S.access_token:SB.key),"Content-Type":"application/json"},extra||{});}
 async function api(path,opt){const r=await fetch(SB.url+path,Object.assign({headers:hdr()},opt||{}));const t=await r.text();if(!r.ok)throw new Error(t);return t?JSON.parse(t):null;}
