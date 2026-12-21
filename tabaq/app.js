@@ -3,7 +3,7 @@
   const T = window.TABAQ;
   const app = document.getElementById('app');
   const money = n => Math.round(n).toLocaleString('en-US');
-  const qs = new URLSearchParams(location.search);
+  const qs = new URLSearchParams((location.hash.split('?')[1] || location.search.slice(1) || ''));
 
   /* ---------- شنطة بسيطة ---------- */
   const BAG = {
@@ -149,7 +149,7 @@
 
   /* ---------- التوجيه ---------- */
   function route() {
-    const h = (location.hash || '#/').replace(/^#/, '');
+    const h = (location.hash || '#/').replace(/^#/, '').split('?')[0];
     const parts = h.split('/').filter(Boolean);
     window.scrollTo(0, 0);
     if (parts[0] === 'm') return viewMenu(parts[1]);
