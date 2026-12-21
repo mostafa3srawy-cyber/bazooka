@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <link rel="icon" href="../v1/hd/bazooka-mark.webp">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="bzk-version" content="t1.4-live">
+<meta name="bzk-version" content="t1.5-branch">
 <title>بازوكا — متابعة الطلب</title>
 <style>
 :root{--y:#FFC400;--bg:#0E0C0A;--card:#171310;--line:#2b241a;--tx:#F5F1E8;--mut:#9d958a}
@@ -54,7 +54,8 @@ function branchState(h){
   return {open,txt:"من "+fmtT(h.from)+" لـ "+fmtT(h.to)+(h.note?" · "+h.note:"")};
 }
 const STEPS=["قيد التأكيد","تم التأكيد","قيد التحضير","خرج للتوصيل","تم التسليم"];
-let LAST="";
+let LAST="", BRS=[];
+fetch(SB.url+"/rest/v1/branches?select=slug,name,address,map_url&limit=300",{headers:{apikey:SB.key,Authorization:"Bearer "+SB.key}}).then(r=>r.json()).then(d=>{BRS=Array.isArray(d)?d:[];if(LAST)reload();}).catch(()=>{});
 async function reload(){ if(!LAST) return; try{ const r=await fetch(SB.url+"/rest/v1/rpc/track_order",{method:"POST",headers:{apikey:SB.key,Authorization:"Bearer "+SB.key,"Content-Type":"application/json"},body:JSON.stringify({p_token:LAST})}); const d=await r.json(); if(d&&d.order_no){ render(d); const u=$("#upd"); if(u) u.textContent="آخر تحديث "+new Date().toLocaleTimeString("ar-EG",{hour:"2-digit",minute:"2-digit"}); } }catch(e){} }
 function render(o){
   const idx=Math.max(0,STEPS.indexOf(o.status));
@@ -66,6 +67,7 @@ function render(o){
     '<div class="mut" style="margin-top:6px">'+STEPS[idx]+(o.created_at?' · اتعمل '+new Date(o.created_at).toLocaleTimeString("ar-EG",{hour:"2-digit",minute:"2-digit"}):"")+'</div>'+
     '<div style="margin-top:14px">'+
       '<div class="row"><span>الفرع</span><b>'+esc(o.branch||"غير محدد")+'</b></div>'+
+      (function(){const b=BRS.find(x=>x.slug===o.branch_slug);if(!b||!b.address)return "";return '<div class="mut" style="margin-top:-2px;margin-bottom:4px">'+esc(b.address)+'</div>'+(b.map_url?'<div style="margin-bottom:6px"><a href="'+esc(b.map_url)+'" target="_blank" rel="noopener" style="color:var(--y);font-size:13px;text-decoration:none">موقع الفرع على الخريطة ↗</a></div>':"");})()+
       '<div class="row"><span>الإجمالي</span><b>'+money(o.total)+'</b></div>'+
       '<div class="row"><span>الفرع استلم الأوردر؟</span><b>'+(o.ack?"أيوه":"لسه — قيد الاستلام")+'</b></div>'+
       (function(){const b=branchState(o.branch_hours); if(!b) return ""; return '<div class="row"><span>الفرع دلوقتي</span><b class="'+(b.open?"opn":"cls")+'">'+(b.open?"مفتوح":"مقفول")+'</b></div><div class="mut" style="margin-top:4px">مواعيده '+b.txt+'</div>';})()+
