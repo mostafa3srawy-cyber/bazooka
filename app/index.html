@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
-:root{--y:#FFC400;--k:#14100D;--c:#FBF7F0;--muted:#9d958a;--line:rgba(255,255,255,.09);--r:18px}
+:root{--y:#FFC400;--k:#14100D;--c:#FBF7F0;--muted:#9d958a;--line:rgba(255,255,255,.09);--r:18px;--sp:74px;--gap:16px;--railw:262px;--pad:14px}
 *{margin:0;padding:0;box-sizing:border-box}
 html{scroll-behavior:smooth}
 body{background:var(--k);color:var(--c);font-family:Tajawal,system-ui,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:hidden}
@@ -67,13 +67,14 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .rv.shown{opacity:1;transform:none}
 
 /* ---------- sections ---------- */
-section{padding:74px 0}
+section{padding:var(--sp) 0}
 .sechead{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;margin-bottom:26px}
 .sechead h2{font-size:clamp(24px,3.4vw,38px)}
 .sechead p{color:var(--muted);font-size:14px;margin-top:6px}
-.rail{display:flex;gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:10px;scrollbar-width:none}
+.rail{display:flex;gap:var(--gap);overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:10px;scrollbar-width:none}
 .rail::-webkit-scrollbar{display:none}
-.combo{flex:0 0 260px;scroll-snap-align:start;background:linear-gradient(180deg,#1e1812,#161210);border:1px solid var(--line);border-radius:var(--r);padding:18px;position:relative;transition:transform .3s cubic-bezier(.22,1,.36,1),border-color .3s}
+.rail>*{flex:0 0 var(--railw);min-width:0}
+.combo{flex:0 0 var(--railw);scroll-snap-align:start;background:linear-gradient(180deg,#1e1812,#161210);border:1px solid var(--line);border-radius:var(--r);padding:18px;position:relative;transition:transform .3s cubic-bezier(.22,1,.36,1),border-color .3s}
 .combo:hover{transform:translateY(-6px);border-color:rgba(255,196,0,.45)}
 .combo img{height:150px;margin:0 auto 12px;object-fit:contain}
 .combo h3{font-size:16px;margin-bottom:6px}
@@ -89,8 +90,8 @@ section{padding:74px 0}
 .search{display:flex;align-items:center;gap:10px;background:rgba(255,255,255,.05);border:1px solid var(--line);border-radius:14px;padding:12px 16px;margin-bottom:22px}
 .search input{flex:1;background:none;border:0;color:var(--c);font:inherit;outline:none}
 .search input::placeholder{color:#7d7568}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:14px}
-.card{background:#1a1512;border:1px solid var(--line);border-radius:16px;padding:14px;display:flex;flex-direction:column;transition:transform .25s cubic-bezier(.22,1,.36,1),border-color .25s,box-shadow .25s;position:relative;overflow:hidden}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:var(--gap)}
+.card{background:#1a1512;border:1px solid var(--line);border-radius:16px;padding:var(--pad);display:flex;flex-direction:column;transition:transform .25s cubic-bezier(.22,1,.36,1),border-color .25s,box-shadow .25s;position:relative;overflow:hidden}
 .card:hover{transform:translateY(-4px);border-color:rgba(255,196,0,.4);box-shadow:0 14px 30px rgba(0,0,0,.35)}
 .card:active{transform:scale(.985)}
 .cardimg{height:120px;margin-bottom:10px;display:grid;place-items:center}
@@ -108,7 +109,7 @@ section{padding:74px 0}
 /* ---------- branches / info ---------- */
 .brsearch{display:flex;gap:10px;margin-bottom:18px}
 .brsearch input{flex:1;background:rgba(255,255,255,.05);border:1px solid var(--line);border-radius:12px;padding:12px 16px;color:var(--c);font:inherit;outline:none}
-.brlist{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+.brlist{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:var(--gap)}
 .brrow{background:#1a1512;border:1px solid var(--line);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:8px;transition:border-color .2s,transform .2s}
 .brrow:hover{border-color:rgba(255,196,0,.4);transform:translateY(-3px)}
 .brrow b{font-size:15px}
@@ -177,10 +178,14 @@ footer a:hover{color:var(--y)}
  .himg:nth-child(3){width:33%}
  .stats{gap:18px;margin-top:24px}
  .fgrid{grid-template-columns:1fr 1fr}
- section{padding:56px 0}
- .grid{grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
- .card{padding:11px}.cardimg{height:96px}.cardimg img{max-height:96px}
- .combo{flex-basis:216px}
+ :root{--sp:52px;--gap:12px;--railw:224px;--pad:11px}
+ .grid{grid-template-columns:repeat(2,1fr)}
+ .cardimg{height:96px}.cardimg img{max-height:96px}
+ .hbtns,.stats{justify-content:center}
+ #hero{text-align:center}
+ .hsub{margin-inline:auto}
+ .hbadge{margin-inline:auto}
+ .sechead{flex-direction:column;align-items:flex-start;gap:10px}
 }
 @media(prefers-reduced-motion:reduce){
  *{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important}
@@ -344,7 +349,7 @@ function pageHome(){
       <p class="hsub">فرايد تشيكن طازج يومياً، بخلطة بازوكا السرية. كومبوهات تكفي لمة، وساندوتشات متستحيش تطلب تاني.</p>
       <div class="hbtns"><a class="cta" href="#/menu">استكشف المنيو</a><a class="ghost" href="#/combos">شوف العروض</a></div>
       <div class="stats"><div class="stat"><b data-count="100" data-suffix="%">0%</b><span>فراخ طازجة يومياً</span></div>
-      <div class="stat"><b data-count="${BRS.length||65}">0</b><span>فرع في مصر</span></div>
+      <div class="stat"><b data-count="${ITEMS.length||128}">0</b><span>صنف في المنيو</span></div>
       <div class="stat"><b>16455</b><span>الخط الساخن</span></div></div>
     </div>
     <div class="heroimgs"><img class="himg" src="${IMG}p1.webp" alt=""><img class="himg" src="${IMG}p2.webp" alt=""><img class="himg" src="${IMG}p3.webp" alt=""></div>
@@ -353,7 +358,7 @@ function pageHome(){
     <div class="rail" data-stagger>${offers.map(cardHTML).join("")}</div></div></section>
   <section><div class="wrap"><div class="sechead rv"><div><h2>الأكثر طلباً</h2><p>${ITEMS.length} صنف في ${CATS.length} أقسام</p></div><a class="ghost" href="#/menu">المنيو كامل</a></div>
     <div class="grid" data-stagger>${pick.map(cardHTML).join("")}</div></div></section>
-  <section><div class="wrap rv"><div class="sechead"><div><h2>فروعنا</h2><p>${BRS.length} فرع — اختار الأقرب لك</p></div><a class="ghost" href="#/branches">كل الفروع</a></div>
+  <section><div class="wrap rv"><div class="sechead"><div><h2>فروعنا</h2><p>اختار الأقرب لك</p></div><a class="ghost" href="#/branches">كل الفروع</a></div>
     <div class="brlist">${BRS.slice(0,3).map(brHTML).join("")}</div></div></section>`;
   countUp();
 }
@@ -404,13 +409,12 @@ function pageMeal(bzk){
    </div></div></section>`;
 }
 function pageAbout(){view.innerHTML=`<section style="padding-top:104px"><div class="wrap rv" style="max-width:760px"><h2 style="font-size:32px;margin-bottom:16px">من نحن</h2>
-<p style="color:#b9b1a5;line-height:2;font-size:16px">بازوكا سلسلة فرايد تشيكن مصرية بدأت بفكرة بسيطة: دجاج طازج، خلطة بهارات سرية، وقرمشة تستاهل تلف لها المشوار. عندنا ${BRS.length} فرع، ومنيو فيه ${ITEMS.length} صنف بين كومبوهات وساندوتشات ومقبلات.</p>
+<p style="color:#b9b1a5;line-height:2;font-size:16px">بازوكا سلسلة فرايد تشيكن مصرية بدأت بفكرة بسيطة: دجاج طازج، خلطة بهارات سرية، وقرمشة تستاهل تلف لها المشوار. منيو فيه ${ITEMS.length} صنف بين كومبوهات وساندوتشات ومقبلات.</p>
 <p style="color:#b9b1a5;line-height:2;font-size:16px;margin-top:12px">كل حاجة بتتحضر بعد الأوردر، ومفيش حاجة بتتخزن. الأسعار بتتأكد على واتساب قبل التنفيذ.</p></div></section>`;}
 function pageContact(){view.innerHTML=`<section style="padding-top:104px"><div class="wrap rv" style="max-width:680px"><h2 style="font-size:32px;margin-bottom:16px">تواصل معنا</h2>
 <div style="display:grid;gap:12px">
 <a class="brrow" href="tel:16455"><b>الخط الساخن</b><span>16455 — من 11ص لـ3ص</span></a>
 <a class="brrow" href="https://wa.me/201068361383" target="_blank" rel="noopener"><b>واتساب</b><span>اطلب أو اسأل عن أي حاجة</span></a>
-<a class="brrow" href="#/branches"><b>الفروع</b><span>${BRS.length} فرع — شوف الأقرب لك</span></a>
 </div></div></section>`;}
 function pageCheckout(){
   if(!CART.length){view.innerHTML='<section style="padding-top:120px"><div class="wrap"><h2>الشنطة فاضية</h2><p style="color:#9d958a;margin-top:8px">اختار حاجة من المنيو الأول.</p><a class="cta" href="#/menu" style="display:inline-block;margin-top:16px">المنيو</a></div></section>';return;}
