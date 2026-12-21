@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>بازوكا — فرايد تشيكن</title>
 <meta name="theme-color" content="#14100D">
-<meta name="bzk-version" content="v2.0-studio-type">
+<meta name="bzk-version" content="v2.1-studio-type">
 <meta http-equiv="cache-control" content="no-cache">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -269,7 +269,7 @@ const byBzk=b=>ITEMS.find(i=>i.bzk===+b);
 const STO=SB.url+"/storage/v1/object/public/menu/";
 const MARK="../v1/hd/bazooka-mark.webp";
 const CODED={181:47,182:48,183:49,184:50,185:51,199:52};
-const POOL={burger:[53,54,56,79,83,22,24,27,40,43,44],wrap:[61,77,16,32],fries:[47,48,49,1,2,3,35],bucket:[59,69,76,78,80,21,45,4,5,6]};
+const POOL={burger:[53,54,56,79,83],wrap:[61,77],fries:[47,48,49],bucket:[50,51,52,59,69,76,78,80]};
 function dishType(n){
   if(/وجبة|بوكس|كومبو|عرض|توفير|عائلية|سوبر|سنايبر|يوم|سعادة|سيطرة|فاميلي|ميجا|دويتو/.test(n)) return null;
   if(n.indexOf("برجر")>-1) return "burger";
