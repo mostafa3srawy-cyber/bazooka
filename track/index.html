@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <link rel="icon" href="../v1/hd/bazooka-mark.webp">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="bzk-version" content="t1.3-hours">
+<meta name="bzk-version" content="t1.4-live">
 <title>بازوكا — متابعة الطلب</title>
 <style>
 :root{--y:#FFC400;--bg:#0E0C0A;--card:#171310;--line:#2b241a;--tx:#F5F1E8;--mut:#9d958a}
@@ -43,7 +43,8 @@ const SB={url:"https://gyxloebumzqnlzmaxyve.supabase.co",key:"sb_publishable_I4R
 const $=s=>document.querySelector(s);
 const money=n=>(Math.round(Number(n)||0)).toLocaleString("ar-EG")+" ج.م";
 const esc=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
-let _auto=setInterval(reload,20000);
+let _auto=setInterval(()=>{if(!document.hidden) reload();},20000);
+document.addEventListener("visibilitychange",()=>{if(!document.hidden) reload();});
 function cairoMin(){const p=new Intl.DateTimeFormat("en-GB",{timeZone:"Africa/Cairo",hour:"2-digit",minute:"2-digit",hour12:false}).format(new Date());const a=p.split(":");return (+a[0])*60+(+a[1]);}
 function hm(t){const m=/^(\d{1,2}):(\d{2})$/.exec(String(t||"").trim());return m?(+m[1])*60+(+m[2]):null;}
 function fmtT(t){const m=hm(t);if(m==null)return "";let h=Math.floor(m/60),mm=m%60;const ap=h<12?"ص":"م";let h12=h%12;if(h12===0)h12=12;return h12+(mm?":"+String(mm).padStart(2,"0"):"")+" "+ap;}
@@ -54,7 +55,7 @@ function branchState(h){
 }
 const STEPS=["قيد التأكيد","تم التأكيد","قيد التحضير","خرج للتوصيل","تم التسليم"];
 let LAST="";
-async function reload(){ if(!LAST) return; try{ const r=await fetch(SB.url+"/rest/v1/rpc/track_order",{method:"POST",headers:{apikey:SB.key,Authorization:"Bearer "+SB.key,"Content-Type":"application/json"},body:JSON.stringify({p_token:LAST})}); const d=await r.json(); if(d&&d.order_no) render(d); }catch(e){} }
+async function reload(){ if(!LAST) return; try{ const r=await fetch(SB.url+"/rest/v1/rpc/track_order",{method:"POST",headers:{apikey:SB.key,Authorization:"Bearer "+SB.key,"Content-Type":"application/json"},body:JSON.stringify({p_token:LAST})}); const d=await r.json(); if(d&&d.order_no){ render(d); const u=$("#upd"); if(u) u.textContent="آخر تحديث "+new Date().toLocaleTimeString("ar-EG",{hour:"2-digit",minute:"2-digit"}); } }catch(e){} }
 function render(o){
   const idx=Math.max(0,STEPS.indexOf(o.status));
   $("#ask").classList.add("hide");
@@ -62,7 +63,7 @@ function render(o){
     '<div class="mut">أوردر</div><div class="big">#'+o.order_no+'</div>'+
     '<div style="margin-top:8px"><span class="pill">'+esc(o.status)+'</span></div>'+
     '<div class="steps">'+STEPS.map((s,i)=>'<div class="'+(i<=idx?"on":"")+'"></div>').join("")+'</div>'+
-    '<div class="mut" style="margin-top:6px">'+STEPS[idx]+'</div>'+
+    '<div class="mut" style="margin-top:6px">'+STEPS[idx]+(o.created_at?' · اتعمل '+new Date(o.created_at).toLocaleTimeString("ar-EG",{hour:"2-digit",minute:"2-digit"}):"")+'</div>'+
     '<div style="margin-top:14px">'+
       '<div class="row"><span>الفرع</span><b>'+esc(o.branch||"غير محدد")+'</b></div>'+
       '<div class="row"><span>الإجمالي</span><b>'+money(o.total)+'</b></div>'+
@@ -71,7 +72,10 @@ function render(o){
     '</div>'+
     '<div style="margin-top:12px">'+(o.items||[]).map(i=>'<div class="row"><span>'+esc(i.name)+(i.size?(" ("+esc(i.size)+")"):"")+' × '+i.qty+'</span><b>'+money(i.price*i.qty)+'</b></div>').join("")+'</div>'+
     ((o.items||[]).some(i=>i.bzk)?'<button id="again" style="margin-top:14px;width:100%;padding:13px;border-radius:12px;border:0;background:var(--y);color:#111;font-weight:800;font-size:15px;cursor:pointer">أطلب تاني نفس الحاجة</button>':'')+
+    '<div class="mut" id="upd" style="margin-top:10px;text-align:center">آخر تحديث '+new Date().toLocaleTimeString("ar-EG",{hour:"2-digit",minute:"2-digit"})+'</div>'+
+    '<button id="copy" style="margin-top:8px;background:transparent;border:1px solid var(--line);color:var(--tx);font-weight:600">انسخ رقم المتابعة</button>'+
   '</div>';
+  const cp=$("#copy"); if(cp) cp.onclick=async()=>{try{await navigator.clipboard.writeText(LAST);cp.textContent="اتنسخ ✓";setTimeout(()=>cp.textContent="انسخ رقم المتابعة",1500);}catch(e){cp.textContent="مش قادر أنسخ";}};
   const ag=$("#again");
   if(ag) ag.onclick=()=>{
     const cart=(o.items||[]).filter(i=>i.bzk).map(i=>({k:i.bzk+"|"+(i.size||""),bzk:i.bzk,name:i.name,size:i.size||"",price:+i.price,q:i.qty}));
