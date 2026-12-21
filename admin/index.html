@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="bzk-version" content="a1.3-admin">
+<meta name="bzk-version" content="a1.4-admin">
 <title>بازوكا — لوحة التحكم</title>
 <style>
 :root{--y:#FFC400;--bg:#0E0C0A;--card:#171310;--line:#2b241a;--tx:#F5F1E8;--mut:#9d958a}
@@ -162,9 +162,11 @@ async function loadBranches(){
   const p=$("#pane-branches"); p.innerHTML="<p class='mut'>جاري التحميل…</p>";
   try{
     const rows=await api("/rest/v1/branches?select=id,slug,name,area,address&order=name&limit=200");
+    let toks={};
+    try{ const t=await api("/rest/v1/rpc/admin_branch_tokens",{method:"POST",body:"{}"}); (t||[]).forEach(x=>toks[x.slug]=x.token); }catch(e){}
     p.innerHTML=`<div class="row" style="justify-content:space-between"><h2 style="margin:0;font-size:17px">الفروع (${rows.length})</h2></div>
     <div style="overflow:auto;margin-top:10px"><table><thead><tr><th>الفرع</th><th>المنطقة</th><th>العنوان</th><th></th></tr></thead><tbody>
-    ${rows.map(b=>`<tr><td data-l="الفرع"><input data-n="${b.id}" value="${esc(b.name)}" style="max-width:180px"></td><td data-l="المنطقة"><input data-a="${b.id}" value="${esc(b.area||"")}" style="max-width:140px"></td><td data-l="العنوان"><input data-ad="${b.id}" value="${esc(b.address||"")}"></td><td><button class="ghost" data-bs="${b.id}">حفظ</button></td></tr>`).join("")}
+    ${rows.map(b=>`<tr><td data-l="الفرع"><input data-n="${b.id}" value="${esc(b.name)}" style="max-width:180px"></td><td data-l="المنطقة"><input data-a="${b.id}" value="${esc(b.area||"")}" style="max-width:140px"></td><td data-l="العنوان"><input data-ad="${b.id}" value="${esc(b.address||"")}"></td><td><button class="ghost" data-bs="${b.id}">حفظ</button>${toks[b.slug]?`<div class="mut" style="margin-top:6px"><a href="../../branch/#${toks[b.slug]}" target="_blank" style="color:var(--y)">شاشة الفرع ↗</a></div>`:""}</td></tr>`).join("")}
     </tbody></table></div>
     <div class="card" style="margin-top:14px"><h3 style="margin:0 0 10px;font-size:15px">إضافة فرع</h3>
       <div style="display:grid;gap:8px;grid-template-columns:1fr 1fr 1fr auto"><input id="nn" placeholder="اسم الفرع"><input id="na" placeholder="المنطقة"><input id="nad" placeholder="العنوان"><button id="addb">إضافة</button></div></div>`;
