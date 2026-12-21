@@ -17,7 +17,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>بازوكا — فرايد تشيكن</title>
 <meta name="theme-color" content="#14100D">
-<meta name="bzk-version" content="v3.20-nowa">
+<meta name="bzk-version" content="v3.21-menu">
 <meta http-equiv="cache-control" content="no-cache">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -279,7 +279,7 @@ body{padding-bottom:58px}
     <svg viewBox="0 0 24 24"><path d="M6 7h12l-1 13H7L6 7z"/><path d="M9 7a3 3 0 0 1 6 0"/></svg>
     <span id="badge">0</span>
   </button>
-  <a class="cta" id="waTop" href="#" target="_blank" rel="noopener">اطلب على واتساب</a>
+  <a class="cta" id="waTop" href="#/menu">اطلب دلوقتي</a>
   <button class="burger" id="burger" aria-label="القائمة"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
 </div></div>
 <div id="view"></div>
@@ -714,7 +714,7 @@ $("#selAdd").onclick=()=>{ if(SEL){ flyToCart([$("#selbar img")],SEL.bzk); } };
 $("#selGo").onclick=()=>{ closeBag(); location.hash="#/checkout"; };
 $("#bagList").addEventListener("click",e=>{const b=e.target.closest("[data-q]"); if(b) setQty(b.dataset.k,+b.dataset.q);});
 $("#burger").onclick=()=>{const n=$(".navlinks");n.style.display=n.style.display==="flex"?"":"flex";n.style.position="absolute";n.style.top="60px";n.style.insetInline="16px";n.style.flexDirection="column";n.style.background="#1a1512";n.style.padding="16px";n.style.borderRadius="16px";};
-$("#waTop").setAttribute("data-soon","1");$("#waTop").setAttribute("title","رقم الطلبات قريبًا");$("#waTop").style.opacity=".55";$("#waTop").style.cursor="not-allowed";
+$("#waTop").setAttribute("href","#/menu");
 document.addEventListener("click",e=>{
   const soon=e.target.closest("[data-soon]"); if(soon){e.preventDefault();toast("رقم الطلبات قريبًا — الطلب من الموقع شغال عادي");return;}
   const a=e.target.closest("[data-add]"); if(a){addToCart(a.dataset.add,a);return;}
