@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>بازوكا — فرايد تشيكن</title>
 <meta name="theme-color" content="#14100D">
-<meta name="bzk-version" content="v3.2-orders">
+<meta name="bzk-version" content="v3.3-track">
 <meta http-equiv="cache-control" content="no-cache">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -210,8 +210,14 @@ footer a:hover{color:var(--y)}
  .rv{opacity:1;transform:none}
 }
 </style>
+<style id="bzk-trial-css">
+.bzktrial{position:fixed;left:0;right:0;bottom:0;z-index:9999;background:#FFC400;color:#111;font:600 12.5px/1.4 system-ui,Tahoma,sans-serif;text-align:center;padding:7px 12px}
+.bzktrial b{font-weight:800}
+body{padding-bottom:34px}
+</style>
 </head>
 <body>
+<div class="bzktrial">نسخة تجريبية — الموقع تحت التجهيز، والأوردرات هنا للاختبار فقط. للطلب الفعلي كلّم الفرع على واتساب.</div>
 <div id="nav"><div class="wrap navin">
   <a href="#/" aria-label="بازوكا"><img class="navlogo" src="../v1/hd/bazooka-logo-ar.webp" alt="بازوكا"></a>
   <nav class="navlinks">
@@ -451,7 +457,7 @@ function pageContact(){view.innerHTML=`<section style="padding-top:104px"><div c
 function pageCheckout(){
   if(!CART.length){view.innerHTML='<section style="padding-top:120px"><div class="wrap"><h2>الشنطة فاضية</h2><p style="color:#9d958a;margin-top:8px">اختار حاجة من المنيو الأول.</p><a class="cta" href="#/menu" style="display:inline-block;margin-top:16px">المنيو</a></div></section>';return;}
   view.innerHTML=`<section style="padding-top:104px"><div class="wrap" style="max-width:640px">
-   <h2 style="font-size:28px;margin-bottom:6px">إتمام الطلب</h2><p style="color:#9d958a;font-size:13.5px;margin-bottom:20px">الأوردر بيتسجل على السيرفر برقم، والحالة «قيد التأكيد» لحد ما الفرع يأكده.</p>
+   <h2 style="font-size:28px;margin-bottom:6px">إتمام الطلب</h2><p style="color:#9d958a;font-size:13.5px;margin-bottom:20px">الأوردر بيتسجل على السيرفر برقم، والحالة «قيد التأكيد» لحد ما الفرع يستلمه ويأكده. (نسخة تجريبية)</p>
    <form id="cof" style="display:grid;gap:12px">
     <input required name="name" placeholder="الاسم" style="background:#1a1512;border:1px solid var(--line);border-radius:12px;padding:13px;color:#fff;font:inherit">
     <input required name="phone" inputmode="tel" placeholder="الموبايل" style="background:#1a1512;border:1px solid var(--line);border-radius:12px;padding:13px;color:#fff;font:inherit">
@@ -473,7 +479,13 @@ function pageCheckout(){
       if(!r.ok){ const t=await r.text(); throw new Error(t); }
       const d=await r.json();
       CART=[];saveCart();bumpBadge();renderBag();
-      view.innerHTML=`<section style="padding-top:120px"><div class="wrap" style="max-width:560px;text-align:center"><div style="font-size:54px">✅</div><h2 style="margin:14px 0">تم استلام طلبك</h2><div style="background:#1a1512;border:1px solid var(--line);border-radius:16px;padding:18px;margin-top:10px"><div style="font-size:13px;color:#9d958a">رقم الأوردر</div><div style="font-size:34px;font-weight:800;color:var(--y);letter-spacing:1px">#${d.order_no}</div><div style="display:flex;justify-content:space-between;margin-top:14px;font-size:14px;color:#d9d2c6"><span>الإجمالي</span><b>${fmt(d.total)}</b></div><div style="display:flex;justify-content:space-between;margin-top:8px;font-size:14px;color:#d9d2c6"><span>الحالة</span><b>${d.status}</b></div></div><p style="color:#b9b1a5;line-height:1.9;margin-top:14px">هنتواصل معاك على ${fd.get("phone")} لتأكيد الطلب.</p><a class="cta" href="#/" style="display:inline-block;margin-top:16px">رجوع للرئيسية</a></div></section>`;
+      view.innerHTML=`<section style="padding-top:120px"><div class="wrap" style="max-width:560px;text-align:center"><div style="font-size:54px">✅</div><h2 style="margin:14px 0">تم استلام طلبك</h2><div style="background:#1a1512;border:1px solid var(--line);border-radius:16px;padding:18px;margin-top:10px"><div style="font-size:13px;color:#9d958a">رقم الأوردر</div><div style="font-size:34px;font-weight:800;color:var(--y);letter-spacing:1px">#${d.order_no}</div><div style="display:flex;justify-content:space-between;margin-top:14px;font-size:14px;color:#d9d2c6"><span>الإجمالي</span><b>${fmt(d.total)}</b></div><div style="display:flex;justify-content:space-between;margin-top:8px;font-size:14px;color:#d9d2c6"><span>الحالة</span><b>${d.status}</b></div></div><p style="color:#b9b1a5;line-height:1.9;margin-top:14px">هنتواصل معاك على ${fd.get("phone")} لتأكيد الطلب.</p>
+    <div style="background:#100d0a;border:1px dashed var(--line);border-radius:14px;padding:14px;margin-top:12px;text-align:right">
+      <div class="mut" style="color:#9d958a;font-size:12.5px">رقم المتابعة (احتفظ بيه)</div>
+      <div style="font-family:monospace;font-size:13px;word-break:break-all;color:#fff;margin-top:4px" id="tkval">${d.track_token||""}</div>
+      <a class="cta" style="display:block;margin-top:10px;text-align:center;padding:11px" href="track/#${d.track_token||""}">تابع الأوردر</a>
+      <div class="mut" style="color:#9d958a;font-size:12px;margin-top:8px">الفرع لسه ما استلمش الأوردر — أول ما يستلمه الحالة هتتغير.</div>
+    </div><a class="cta" href="#/" style="display:inline-block;margin-top:16px">رجوع للرئيسية</a></div></section>`;
       window.__lastOrder={no:d.order_no,total:d.total};
     }catch(err){ btn.disabled=false; btn.textContent="تأكيد الطلب";
       const t=String(err&&err.message||"");
