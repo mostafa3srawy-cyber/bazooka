@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>بازوكا — فرايد تشيكن</title>
 <meta name="theme-color" content="#14100D">
-<meta name="bzk-version" content="v2.3-coded-only">
+<meta name="bzk-version" content="v2.4-no-wrong-photos">
 <meta http-equiv="cache-control" content="no-cache">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -268,7 +268,7 @@ async function loadData(){
 const byBzk=b=>ITEMS.find(i=>i.bzk===+b);
 const STO=SB.url+"/storage/v1/object/public/menu/";
 const MARK="../v1/hd/bazooka-mark.webp";
-const CODED={181:47,182:48,183:49,184:50,185:51,199:52};
+const CODED={};
 function imgFor(bzk){
   if(CODED[bzk]) return STO+"studio/"+CODED[bzk]+".webp";
   return null;
