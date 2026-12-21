@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <link rel="icon" href="../v1/hd/bazooka-mark.webp">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="bzk-version" content="a1.6-icon">
+<meta name="bzk-version" content="a1.7-orders">
 <title>بازوكا — لوحة التحكم</title>
 <style>
 :root{--y:#FFC400;--bg:#0E0C0A;--card:#171310;--line:#2b241a;--tx:#F5F1E8;--mut:#9d958a}
@@ -34,6 +34,9 @@ tr:hover td{background:#1d1813}
 .row{display:flex;gap:8px;align-items:center}
 .mut{color:var(--mut);font-size:12.5px}
 .hide{display:none!important}
+.ochips{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.ochips button{background:transparent;border:1px solid var(--line);color:var(--tx);font-weight:600;padding:8px 14px;border-radius:999px;font-size:13px}
+.ochips button.on{background:var(--y);color:#111;border-color:var(--y)}
 .icard{border:1px solid var(--line);border-radius:12px;padding:12px;margin-top:10px;background:#100d0a}
 @media(max-width:720px){
  html,body{overflow-x:hidden;max-width:100%}
@@ -117,27 +120,44 @@ document.querySelectorAll(".tabs button").forEach(b=>b.onclick=()=>{
   ({orders:loadOrders,items:loadItems,branches:loadBranches,stats:loadStats})[b.dataset.t]();
 });
 
+let ORDERS=[], OFILTER="all", OQ="";
 async function loadOrders(){
   const p=$("#pane-orders"); p.innerHTML="<p class='mut'>جاري التحميل…</p>";
   try{
-    const rows=await api("/rest/v1/orders?select=id,order_no,customer_name,phone,address,notes,branch_slug,total,status,created_at,order_items(name,size_label,qty,price)&order=created_at.desc&limit=100");
-    if(!rows.length){p.innerHTML="<p class='mut'>مفيش أوردرات لسه.</p>";return;}
-    p.innerHTML=`<div class="row" style="justify-content:space-between"><h2 style="margin:0;font-size:17px">الطلبات (${rows.length})</h2><button class="ghost" id="rf">تحديث</button></div>
-    <div style="overflow:auto;margin-top:10px"><table><thead><tr><th>#</th><th>العميل</th><th>الفرع</th><th>الإجمالي</th><th>الحالة</th><th>التاريخ</th></tr></thead><tbody>
-    ${rows.map(o=>`<tr data-id="${o.id}"><td data-l="أوردر"><b>#${o.order_no}</b></td><td data-l="العميل">${esc(o.customer_name)}<span class="mut"> ${esc(o.phone)}</span></td><td data-l="الفرع">${esc(o.branch_slug||"-")}</td><td data-l="الإجمالي">${money(o.total)}</td><td data-l="الحالة"><span class="pill">${esc(o.status)}</span></td><td data-l="التاريخ" class="mut">${new Date(o.created_at).toLocaleString("ar-EG")}</td></tr>
-    <tr class="det hide" id="d${o.id}"><td colspan="6"><div class="mut" style="margin-bottom:6px">${esc(o.address||"")} ${o.notes?("· "+esc(o.notes)):""}</div>
+    ORDERS=await api("/rest/v1/orders?select=id,order_no,customer_name,phone,address,notes,branch_slug,total,status,created_at,ack_at,order_items(name,size_label,qty,price)&order=created_at.desc&limit=100");
+    if(!ORDERS.length){p.innerHTML="<p class='mut'>مفيش أوردرات لسه.</p>";return;}
+    paintOrders();
+  }catch(err){p.innerHTML="<p class='err'>"+esc(err.message)+"</p>";}
+}
+function oPass(o){
+  const q=OQ.trim();
+  if(q && String(o.order_no).indexOf(q)===-1 && String(o.phone||"").indexOf(q)===-1 && String(o.customer_name||"").indexOf(q)===-1) return false;
+  if(OFILTER==="new") return !o.ack_at;
+  if(OFILTER==="live") return !(o.status==="تم التسليم"||o.status==="ملغي");
+  if(OFILTER==="done") return o.status==="تم التسليم"||o.status==="ملغي";
+  return true;
+}
+function paintOrders(){
+  const p=$("#pane-orders");
+  const rows=ORDERS.filter(oPass);
+  p.innerHTML=`<div class="row" style="justify-content:space-between;flex-wrap:wrap;gap:8px"><h2 style="margin:0;font-size:17px">الطلبات (${rows.length} من ${ORDERS.length})</h2><div class="row" style="gap:8px"><input id="oq" placeholder="رقم أوردر / موبايل / اسم" value="${esc(OQ)}" style="max-width:220px"><button class="ghost" id="rf">تحديث</button></div></div>
+    <div class="ochips"><button data-of="all" class="${OFILTER==="all"?"on":""}">الكل</button><button data-of="new" class="${OFILTER==="new"?"on":""}">مستنية استلام</button><button data-of="live" class="${OFILTER==="live"?"on":""}">جارية</button><button data-of="done" class="${OFILTER==="done"?"on":""}">منتهية</button></div>
+    ${rows.length?`<div style="overflow:auto;margin-top:10px"><table><thead><tr><th>#</th><th>العميل</th><th>الفرع</th><th>الإجمالي</th><th>الحالة</th><th>الاستلام</th><th>التاريخ</th></tr></thead><tbody>
+    ${rows.map(o=>`<tr data-id="${o.id}"><td data-l="أوردر"><b>#${o.order_no}</b></td><td data-l="العميل">${esc(o.customer_name)}<span class="mut"> ${esc(o.phone)}</span></td><td data-l="الفرع">${esc(o.branch_slug||"-")}</td><td data-l="الإجمالي">${money(o.total)}</td><td data-l="الحالة"><span class="pill">${esc(o.status)}</span></td><td data-l="الاستلام">${o.ack_at?'<span class="pill" style="background:#1e2f1c;color:#8fe08a;border-color:#2f4a2e">اتسلّم</span>':'<span class="mut">لسه</span>'}</td><td data-l="التاريخ" class="mut">${new Date(o.created_at).toLocaleString("ar-EG")}</td></tr>
+    <tr class="det hide" id="d${o.id}"><td colspan="7"><div class="mut" style="margin-bottom:6px">${esc(o.address||"")} ${o.notes?("· "+esc(o.notes)):""}</div>
       ${(o.order_items||[]).map(i=>`<div>${esc(i.name)} ${i.size_label?("("+esc(i.size_label)+")"):""} × ${i.qty} = ${money(i.price*i.qty)}</div>`).join("")}
       <div class="row" style="margin-top:10px"><select data-st="${o.id}" style="max-width:190px">
         ${["قيد التأكيد","تم التأكيد","قيد التحضير","خرج للتوصيل","تم التسليم","ملغي"].map(s=>`<option ${s===o.status?"selected":""}>${s}</option>`).join("")}
       </select><button data-save="${o.id}" class="ghost">حفظ الحالة</button></div></td></tr>`).join("")}
-    </tbody></table></div>`;
+    </tbody></table></div>`:'<p class="mut">مفيش طلبات في الفلتر ده.</p>'}`;
     p.querySelectorAll("tr[data-id]").forEach(tr=>tr.onclick=e=>{if(e.target.tagName==="SELECT"||e.target.tagName==="BUTTON")return;$("#d"+tr.dataset.id).classList.toggle("hide");});
     p.querySelectorAll("[data-save]").forEach(b=>b.onclick=async e=>{e.stopPropagation();
       const id=b.dataset.save, st=p.querySelector('[data-st="'+id+'"]').value;
       await api("/rest/v1/orders?id=eq."+id,{method:"PATCH",headers:hdr({"Prefer":"return=minimal"}),body:JSON.stringify({status:st})});
       loadOrders();});
     $("#rf").onclick=loadOrders;
-  }catch(err){p.innerHTML="<p class='err'>"+esc(err.message)+"</p>";}
+    p.querySelectorAll("[data-of]").forEach(b=>b.onclick=()=>{OFILTER=b.dataset.of;paintOrders();});
+    const q=$("#oq"); q.oninput=e=>{OQ=e.target.value; const pos=e.target.selectionStart; paintOrders(); const nq=$("#oq"); if(nq){nq.focus(); try{nq.setSelectionRange(pos,pos);}catch(_){}}};
 }
 
 async function loadItems(){
