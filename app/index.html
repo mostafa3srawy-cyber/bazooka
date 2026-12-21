@@ -424,18 +424,18 @@ function pageCheckout(){
     <input required name="name" placeholder="الاسم" style="background:#1a1512;border:1px solid var(--line);border-radius:12px;padding:13px;color:#fff;font:inherit">
     <input required name="phone" inputmode="tel" placeholder="الموبايل" style="background:#1a1512;border:1px solid var(--line);border-radius:12px;padding:13px;color:#fff;font:inherit">
     <input required name="address" placeholder="العنوان" style="background:#1a1512;border:1px solid var(--line);border-radius:12px;padding:13px;color:#fff;font:inherit">
-    <select required name="branch" style="background:#1a1512;border:1px solid var(--line);border-radius:12px;padding:13px;color:#fff;font:inherit">${BRS.map(b=>`<option value="${b.slug}"${BRANCH===b.slug?" selected":""}>${b.name}</option>`).join("")}</select>
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;background:#1a1512;border:1px solid var(--line);border-radius:12px;padding:12px 14px"><span style="font-size:13.5px;color:${BRANCH?"#fff":"#9d958a"}">${BRANCH?("الفرع: "+((BRS.find(b=>b.slug===BRANCH)||{}).name||"")):"اختار فرعك من قسم فروعنا الأول"}</span><a href="#/branches" style="color:var(--y);font-size:12.5px">${BRANCH?"غيّر":"اختار"}</a></div>
     <textarea name="notes" rows="2" placeholder="ملاحظات (اختياري)" style="background:#1a1512;border:1px solid var(--line);border-radius:12px;padding:13px;color:#fff;font:inherit"></textarea>
     <div style="display:flex;justify-content:space-between;font-weight:700;padding:6px 2px"><span>الإجمالي</span><span>${fmt(cartTotal())}</span></div>
     <button class="cta" type="submit" style="padding:15px">تأكيد الطلب</button>
     <a href="https://wa.me/201068361383" target="_blank" rel="noopener" class="ghost" style="text-align:center;padding:13px">أو اطلب على واتساب</a>
    </form></div></section>`;
   $("#cof").onsubmit=async e=>{
-    e.preventDefault(); const fd=new FormData(e.target); const btn=e.target.querySelector("button[type=submit]");
+    e.preventDefault(); if(!BRANCH){toast("اختار فرعك من قسم فروعنا الأول");location.hash="#/branches";return;} const fd=new FormData(e.target); const btn=e.target.querySelector("button[type=submit]");
     btn.disabled=true; btn.textContent="جاري الإرسال...";
     try{
       const r=await fetch(SB.url+"/rest/v1/rpc/place_order",{method:"POST",headers:{apikey:SB.key,Authorization:"Bearer "+SB.key,"Content-Type":"application/json"},
-        body:JSON.stringify({p_branch:fd.get("branch"),p_name:fd.get("name"),p_phone:fd.get("phone"),p_address:fd.get("address"),p_notes:fd.get("notes")||"",
+        body:JSON.stringify({p_branch:BRANCH,p_name:fd.get("name"),p_phone:fd.get("phone"),p_address:fd.get("address"),p_notes:fd.get("notes")||"",
           p_items:CART.map(c=>({bzk:c.bzk,size_label:c.size,qty:c.q}))})});
       if(!r.ok) throw new Error(await r.text());
       const d=await r.json();
