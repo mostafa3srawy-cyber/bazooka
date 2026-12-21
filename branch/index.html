@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="bzk-version" content="b1.3-alerts">
+<meta name="bzk-version" content="b1.4-status">
 <title>بازوكا — شاشة الفرع</title>
 <style>
 :root{--y:#FFC400;--bg:#0E0C0A;--card:#171310;--line:#2b241a;--tx:#F5F1E8;--mut:#9d958a;--ok:#4CAF50}
@@ -32,6 +32,9 @@ input{width:100%;background:#100d0a;border:1px solid var(--line);border-radius:1
 #bell.on{background:#233122;color:#9be29b;border-color:#2f4a2e}
 .toast{position:fixed;inset-inline:14px;bottom:16px;background:#171310;border:1px solid var(--y);border-radius:12px;padding:12px 14px;font-weight:700;z-index:20;display:none}
 .toast.on{display:block}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.acts button.step{background:#1e2a3a;color:#9cc4ff;border:1px solid #2b3f57}
+.acts button.cancel{background:transparent;color:#ff9d94;border:1px solid #4a2b2b;font-weight:600}
 </style>
 </head>
 <body>
@@ -57,6 +60,8 @@ const money=n=>(Math.round(Number(n)||0)).toLocaleString("ar-EG")+" ج.م";
 const esc=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 let TOKEN=localStorage.getItem("bzk_branch_token")||"";
 let seen=new Set(), primed=false, soundOn=false, audioCtx=null;
+const FLOW=["قيد التأكيد","تم التأكيد","قيد التحضير","خرج للتوصيل","تم التسليم"];
+function nextStatus(st){const i=FLOW.indexOf(st);return (i<0||i>=FLOW.length-1)?null:FLOW[i+1];}
 
 function unlockSound(){
   try{
@@ -105,8 +110,18 @@ function render(rows){
     '<div class="row"><span>'+esc(o.customer_name)+' · '+esc(o.phone)+'</span></div>'+
     '<div class="mut">'+esc(o.address||"")+(o.notes?(" · "+esc(o.notes)):"")+'</div>'+
     '<div class="items">'+(o.items||[]).map(i=>esc(i.name)+(i.size?(" ("+esc(i.size)+")"):"")+' × '+i.qty).join("<br>")+'</div>'+
-    '<div style="margin-top:10px">'+(o.ack?'<button class="done" disabled>تم الاستلام ✓</button>':'<button data-ack="'+o.order_no+'">استلمت الأوردر</button>')+'</div>'+
+    '<div class="acts">'+(o.ack?'<button class="done" disabled>تم الاستلام ✓</button>':'<button data-ack="'+o.order_no+'">استلمت الأوردر</button>')+
+      (nextStatus(o.status)?'<button class="step" data-st="'+o.order_no+'" data-to="'+esc(nextStatus(o.status))+'">التالي: '+esc(nextStatus(o.status))+'</button>':'')+
+      (o.status==="تم التسليم"||o.status==="ملغي"?'':'<button class="cancel" data-st="'+o.order_no+'" data-to="ملغي">إلغاء</button>')+'</div>'+
   '</div>').join("");
+  document.querySelectorAll("[data-st]").forEach(b=>b.onclick=async()=>{
+    const to=b.dataset.to;
+    if(to==="ملغي" && !confirm("متأكد إنك عايز تلغي الأوردر #"+b.dataset.st+"؟")) return;
+    b.disabled=true; const old=b.textContent; b.textContent="...";
+    const r=await rpc("set_order_status",{p_token:TOKEN,p_order_no:Number(b.dataset.st),p_status:to});
+    if(r&&r.ok){ toast("الأوردر #"+b.dataset.st+" بقى: "+to,3500); refresh(); }
+    else { b.disabled=false; b.textContent=old; toast("مش عارف أغيّر الحالة. حاول تاني.",3500); }
+  });
   document.querySelectorAll("[data-ack]").forEach(b=>b.onclick=async()=>{
     b.disabled=true; b.textContent="...";
     const r=await rpc("ack_order",{p_token:TOKEN,p_order_no:Number(b.dataset.ack)});
