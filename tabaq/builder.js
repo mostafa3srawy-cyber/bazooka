@@ -23,6 +23,7 @@
   }
 
   /* ---------- أشكال الإضافات ---------- */
+  function ARTX(t) { return t.art === 'img' ? function () { return ART.img(t.src); } : ART[t.art]; }
   const ART = {
     img(src) {
       const g = el('g', {});
@@ -390,9 +391,9 @@
 
     // ---- قاعدة الطبق: بيتزا أو بوكس ----
     if (cfg.base === 'box') {
-      const bw = R * 1.9, bh = R * 1.9;
+      const bw = 243, bh = 233;
       const X = CX - bw / 2, Y = CY - bh / 2;
-      svg.appendChild(el('ellipse', { cx: CX, cy: CY + bh * .42, rx: bw * .44, ry: bh * .12, fill: '#000', opacity: .55, filter: 'url(#blur18)' }));
+      svg.appendChild(el('ellipse', { cx: CX, cy: CY + bh * .40, rx: bw * .42, ry: bh * .10, fill: '#000', opacity: .5, filter: 'url(#blur18)' }));
       svg.appendChild(el('image', { href: 'assets/asset_box.png', x: X, y: Y, width: bw, height: bh, preserveAspectRatio: 'xMidYMid meet' }));
     }
 
@@ -528,17 +529,18 @@
             : { x: (sel.q === 0 || sel.q === 1) ? CX : 0, y: (sel.q === 0 || sel.q === 3) ? 0 : CY, width: 200, height: 200 };
         clipPaths.appendChild(Object.assign(el('clipPath', { id }), { innerHTML: `<rect x="${rq.x}" y="${rq.y}" width="${rq.width}" height="${rq.height}"/>` }));
         const g = el('g', { 'clip-path': `url(#${id})` }); if (animate) g.setAttribute('class','pop');
-        const art = ART[t.art]((t.scale || 1.35) * (R / 150));
+        const art = ARTX(t)((t.scale || 1.35) * (R / 150));
         art.setAttribute('transform', `translate(${CX},${CY})`);
         g.appendChild(art);
         gTop.appendChild(g);
         return;
       }
       if (t.fixed) {
+        if (t.needsSauce && !cfg.toppings.some(x => x.surface && state.toppings[x.id])) return;
         const g = el('g', { filter: 'url(#soft)' }); if (animate) g.setAttribute('class','pop');
         t.fixed.forEach(f => {
           const fsc = (f.sc || 1) * (R / 150);
-          const art = ART[t.art](1);
+          const art = ARTX(t)(1);
           art.setAttribute('transform', `translate(${CX + f.x * R},${CY + f.y * R}) rotate(${f.rot || 0}) scale(${fsc.toFixed(2)})`);
           g.appendChild(art);
         });
@@ -551,7 +553,7 @@
       sl.forEach(p => {
         if (!inPortion(p.x, p.y, sel.p, sel.side, sel.q)) return;
         const sc = p.sc * (R / 150);
-        const art = ART[t.art](sc);
+        const art = ARTX(t)(sc);
         art.setAttribute('transform', `translate(${p.x.toFixed(1)},${p.y.toFixed(1)}) rotate(${p.rot.toFixed(0)}) scale(${sc.toFixed(2)})`);
         g.appendChild(art);
         drawn++;
@@ -712,7 +714,7 @@
           row.className = 'trow' + (sel ? ' on' : '');
           const ic = document.createElement('div'); ic.className = 'ic';
           const sv = el('svg', { viewBox: (t.art === 'img' ? '-52 -52 104 104' : '-18 -18 36 36') });
-          sv.appendChild(ART[t.art](1));
+          sv.appendChild(ARTX(t)(1));
           ic.appendChild(sv);
           const meta = document.createElement('div'); meta.className = 'meta';
           meta.innerHTML = `<b>${t.label}</b><span>${t.desc || ''} · ${money(t.price)} ج.م</span>`;
