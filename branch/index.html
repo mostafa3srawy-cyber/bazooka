@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <link rel="icon" href="../v1/hd/bazooka-mark.webp">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="bzk-version" content="b1.8-print">
+<meta name="bzk-version" content="b1.9-today">
 <title>بازوكا — شاشة الفرع</title>
 <style>
 :root{--y:#FFC400;--bg:#0E0C0A;--card:#171310;--line:#2b241a;--tx:#F5F1E8;--mut:#9d958a;--ok:#4CAF50}
@@ -59,6 +59,7 @@ input{width:100%;background:#100d0a;border:1px solid var(--line);border-radius:1
     <button style="margin-top:10px" id="go">تشغيل الشاشة</button>
     <div class="mut" id="msg" style="margin-top:8px"></div>
   </div>
+  <div class="mut" id="sum" style="margin-top:8px;font-size:12.5px"></div>
   <div class="chips" id="chips"><button data-f="active" class="on">الجارية</button><button data-f="new">المستنية</button><button data-f="done">المنتهية</button><button data-f="all">الكل</button></div>
   <div id="bar"><span id="bartx"></span><button id="barclear">علّم الكل مقروء</button></div>
   <div id="list"></div>
@@ -144,6 +145,13 @@ function passes(o){
 }
 function render(all){
   LASTALL=all;
+  (function(){
+    const s=new Date(); s.setHours(0,0,0,0);
+    const td=all.filter(o=>new Date(o.created_at)>=s && o.status!=="ملغي");
+    const sum=td.reduce((a,o)=>a+(Number(o.total)||0),0);
+    const el=$("#sum");
+    if(el) el.innerHTML='النهاردة: <b style="color:var(--y)">'+td.length+'</b> أوردر · <b style="color:var(--y)">'+money(sum)+'</b>';
+  })();
   const cnt={active:0,new:0,done:0,all:all.length};
   all.forEach(o=>{ if(!o.ack) cnt.new++; if(o.status==="تم التسليم"||o.status==="ملغي") cnt.done++; else cnt.active++; });
   const lbl={active:"الجارية",new:"المستنية",done:"المنتهية",all:"الكل"};
