@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>بازوكا — فرايد تشيكن</title>
 <meta name="theme-color" content="#14100D">
-<meta name="bzk-version" content="v3.8-hsearch">
+<meta name="bzk-version" content="v3.9-hsearch">
 <meta http-equiv="cache-control" content="no-cache">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -459,10 +459,15 @@ function hsPick(i){
   $("#hsug").classList.remove("on"); HS.open=false; $("#hq").value="";
   if(r.type==="cat"){ location.hash="#/menu"; setTimeout(()=>{const h=[...document.querySelectorAll("h2")].find(x=>x.textContent.trim().indexOf(r.label)>-1); if(h) h.scrollIntoView({behavior:"smooth",block:"start"});},480); return; }
   location.hash="#/menu";
-  setTimeout(()=>{
+  const hit=()=>{
     const el=document.querySelector('.card[data-bzk="'+r.bzk+'"]');
-    if(el){ el.scrollIntoView({behavior:"smooth",block:"center"}); el.classList.add("flash"); setTimeout(()=>el.classList.remove("flash"),1900); }
-  },520);
+    if(!el) return false;
+    el.scrollIntoView({behavior:"smooth",block:"center"});
+    el.classList.add("flash"); setTimeout(()=>el.classList.remove("flash"),2200);
+    return true;
+  };
+  setTimeout(()=>{ if(!hit()) setTimeout(hit,450); },420);
+  setTimeout(hit,1100);
 }
 function hsMove(d){
   if(!HS.rows.length) return;
