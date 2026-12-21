@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>بازوكا — فرايد تشيكن</title>
 <meta name="theme-color" content="#14100D">
-<meta name="bzk-version" content="v1.9-studio-type">
+<meta name="bzk-version" content="v2.0-studio-type">
 <meta http-equiv="cache-control" content="no-cache">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -112,6 +112,10 @@ section{padding:var(--sp) 0}
 .addbtn:active{transform:scale(.9)}
 .ph{height:120px;display:grid;place-items:center;background:radial-gradient(circle at 50% 40%,#241d15,#171310);border-radius:12px;margin-bottom:10px}
 .ph img{width:62px;opacity:.45}
+.phfill{width:100%;height:100%;display:grid;place-items:center;border-radius:10px;background:radial-gradient(circle at 50% 42%,#2a2118,#141110);border:1px solid #2b241a}
+.phfill img{width:56px;opacity:.5}
+.cardimg:has(.phfill){background:transparent;padding:0;border:0}
+.cardimg:has(.phfill) img{max-height:none}
 .phimg{opacity:.4;padding:26px;object-fit:contain!important}
 @media(max-width:860px){.ph{height:96px}.ph img{width:48px}.cardimg{height:104px}.cardimg img{max-height:92px}}
 .msech{font-size:19px;margin:30px 0 14px;display:flex;align-items:center;gap:10px;font-family:Cairo}
@@ -280,7 +284,7 @@ function imgFor(bzk){
   const t=dishType(it.name); if(!t) return null;
   const pool=POOL[t]; return STO+"studio/"+pool[bzk%pool.length]+".webp";
 }
-const imgHTML=(bzk,cls)=>{const src=imgFor(bzk); return src?`<img src="${src}" alt="" class="${cls||""}" loading="lazy" onerror="this.onerror=null;this.src='${MARK}';this.classList.add('phimg')">`:`<div class="ph"><img src="${MARK}" alt=""></div>`;};
+const imgHTML=(bzk,cls)=>{const src=imgFor(bzk); return src?`<img src="${src}" alt="" class="${cls||""}" loading="lazy" onerror="this.onerror=null;this.src='${MARK}';this.classList.add('phimg')">`:`<div class="phfill"><img src="${MARK}" alt=""></div>`;};
 
 /* ---------- cart ---------- */
 let CART=JSON.parse(localStorage.getItem("bzk_cart")||"[]");
