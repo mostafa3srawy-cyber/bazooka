@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>بازوكا — فرايد تشيكن</title>
 <meta name="theme-color" content="#14100D">
-<meta name="bzk-version" content="v3.15-closed">
+<meta name="bzk-version" content="v3.16-spy">
 <meta http-equiv="cache-control" content="no-cache">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -90,7 +90,7 @@ section{padding:var(--sp) 0}
 .combo .add:hover{background:var(--y);color:#111}
 
 /* ---------- menu ---------- */
-.tabs{display:flex;gap:10px;overflow-x:auto;padding:4px 0 14px;scrollbar-width:none}
+.tabs{display:flex;gap:10px;overflow-x:auto;padding:8px 0 12px;scrollbar-width:none;position:sticky;top:62px;z-index:60;background:#0E0C0A;box-shadow:0 10px 18px rgba(14,12,10,.92)}
 .tabs::-webkit-scrollbar{display:none}
 .tab{white-space:nowrap;padding:9px 16px;border-radius:999px;border:1px solid var(--line);font-size:13.5px;color:#cfc7ba;transition:all .22s}
 .tab.act{background:var(--y);color:#111;border-color:var(--y);font-weight:700}
@@ -585,6 +585,21 @@ function pageMenu(catId){
     });
   });
   $$("[data-jump]").forEach(b=>b.onclick=()=>{const el=document.getElementById(b.dataset.jump); if(el) el.scrollIntoView({behavior:RM?"auto":"smooth",block:"start"});});
+  (function spy(){
+    const secs=$$("#msecs .msec"), tabs=$$("#mtabs .tab");
+    if(!secs.length||!tabs.length) return;
+    const map={}; secs.forEach(s=>map[s.id]=s);
+    const io=new IntersectionObserver(es=>{
+      es.forEach(e=>{ if(!e.isIntersecting) return;
+        tabs.forEach(t=>t.classList.toggle("act",t.dataset.jump===e.target.id));
+        const bar=$("#mtabs"), act=tabs.find(t=>t.dataset.jump===e.target.id);
+        if(bar&&act){ const br=bar.getBoundingClientRect(), ar=act.getBoundingClientRect();
+          bar.scrollLeft += (ar.left-br.left)-(br.width-ar.width)/2; }
+      });
+    },{rootMargin:"-140px 0px -60% 0px",threshold:0});
+    secs.forEach(s=>io.observe(s));
+    const first=tabs[0]; if(first) first.classList.add("act");
+  })();
   reveal();
 }
 function pageCombos(){ curCat=CATS[0]?CATS[0].id:0; pageMenu(CATS[0]?String(CATS[0].id):""); }
