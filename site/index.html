@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>بازوكا — فرايد تشيكن</title>
 <meta name="theme-color" content="#14100D">
-<meta name="bzk-version" content="v3.9-hsearch">
+<meta name="bzk-version" content="v3.10-scrollanim">
 <meta http-equiv="cache-control" content="no-cache">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -235,6 +235,24 @@ footer a:hover{color:var(--y)}
  .hsug{position:fixed;top:128px;left:12px;right:12px;width:auto;max-height:58vh;z-index:1300}
 }
 </style>
+<style id="bzk-float-css">
+/* ---- scroll-driven product float ---- */
+#bzkfloat{position:fixed;left:50%;top:52%;width:min(44vmin,230px);height:auto;transform:translate(-50%,-50%);z-index:0;pointer-events:none;user-select:none;-webkit-user-drag:none;opacity:0;transition:opacity .45s ease;filter:drop-shadow(0 22px 34px rgba(0,0,0,.55));will-change:transform}
+#bzkfloat.on{opacity:1}
+#view,#foot{position:relative;z-index:1}
+@keyframes bzkFloat{
+ 0%{transform:translate(calc(-50% - 62px),-50%) rotate(-14deg) scale(.80)}
+ 30%{transform:translate(calc(-50% + 58px),-50%) rotate(9deg) scale(1.02)}
+ 62%{transform:translate(calc(-50% - 30px),-50%) rotate(-6deg) scale(.92)}
+ 100%{transform:translate(calc(-50% + 52px),-50%) rotate(12deg) scale(1.10)}
+}
+@supports (animation-timeline: scroll()){
+ #bzkfloat.on{animation:bzkFloat linear both;animation-timeline:scroll(root);animation-range:0% 100%}
+}
+@media(prefers-reduced-motion:reduce){#bzkfloat.on{animation:none!important;transform:translate(-50%,-50%) rotate(-6deg)}}
+@media(max-width:860px){#bzkfloat{width:min(50vmin,186px);top:40%}}
+#hero .h1,#hero .hsub,#hero .hbadge{text-shadow:0 2px 20px rgba(0,0,0,.9),0 0 34px rgba(0,0,0,.75)}
+</style>
 <style id="bzk-trial-css">
 .bzktrial{position:fixed;left:0;right:0;bottom:0;z-index:9999;background:#FFC400;color:#111;font:600 12.5px/1.4 system-ui,Tahoma,sans-serif;text-align:center;padding:7px 12px}
 .bzktrial b{font-weight:800}
@@ -264,6 +282,7 @@ body{padding-bottom:34px}
   <a class="cta" id="waTop" href="#" target="_blank" rel="noopener">اطلب على واتساب</a>
   <button class="burger" id="burger" aria-label="القائمة"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
 </div></div>
+<img id="bzkfloat" alt="" aria-hidden="true" decoding="async" src="https://gyxloebumzqnlzmaxyve.supabase.co/storage/v1/object/public/menu/hero/burger.webp">
 <div id="view"></div>
 <div id="bagbd"></div>
 <div id="bagp" aria-hidden="true">
@@ -497,6 +516,7 @@ function go(){
   const {page,arg}=parse();
   $$("[data-nav]").forEach(a=>a.classList.toggle("act",a.dataset.nav===page));
   window.scrollTo({top:0,behavior:"instant"});
+  const _f=document.getElementById("bzkfloat"); if(_f) _f.classList.toggle("on",page==="home");
   ({home:pageHome,menu:pageMenu,combos:pageCombos,branches:pageBranches,about:pageAbout,contact:pageContact,meal:pageMeal,checkout:pageCheckout})[page](arg);
   reveal();
 }
@@ -659,6 +679,28 @@ document.addEventListener("click",e=>{
 (async function init(){
   try{ await loadData(); }catch(e){ view.innerHTML='<section style="padding-top:120px"><div class="wrap"><h2>مش قادر أجيب المنيو</h2><p style="color:#9d958a">'+e.message+'</p></div></section>'; return; }
   bumpBadge(); renderBag(); go();
+})();
+
+/* scroll float fallback for browsers without scroll-timeline */
+(function(){
+  const el=document.getElementById("bzkfloat"); if(!el) return;
+  if(window.CSS&&CSS.supports&&CSS.supports("animation-timeline: scroll()")) return;
+  if(matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  let raf=null;
+  const frame=()=>{
+    raf=null;
+    const max=Math.max(1,document.documentElement.scrollHeight-innerHeight);
+    const p=Math.min(1,Math.max(0,scrollY/max));
+    let x,r,sc;
+    if(p<.30){const t=p/.30; x=-62+120*t; r=-14+23*t; sc=.80+.22*t;}
+    else if(p<.62){const t=(p-.30)/.32; x=58-88*t; r=9-15*t; sc=1.02-.10*t;}
+    else {const t=(p-.62)/.38; x=-30+82*t; r=-6+18*t; sc=.92+.18*t;}
+    el.style.transform="translate(calc(-50% + "+x.toFixed(2)+"px),-50%) rotate("+r.toFixed(2)+"deg) scale("+sc.toFixed(3)+")";
+  };
+  const kick=()=>{ if(!raf) raf=requestAnimationFrame(frame); };
+  addEventListener("scroll",kick,{passive:true});
+  addEventListener("resize",kick,{passive:true});
+  kick();
 })();
 </script>
 </body>
