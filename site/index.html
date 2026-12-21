@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>بازوكا — فرايد تشيكن</title>
 <meta name="theme-color" content="#14100D">
-<meta name="bzk-version" content="v3.1-named-match">
+<meta name="bzk-version" content="v3.2-orders">
 <meta http-equiv="cache-control" content="no-cache">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -451,7 +451,7 @@ function pageContact(){view.innerHTML=`<section style="padding-top:104px"><div c
 function pageCheckout(){
   if(!CART.length){view.innerHTML='<section style="padding-top:120px"><div class="wrap"><h2>الشنطة فاضية</h2><p style="color:#9d958a;margin-top:8px">اختار حاجة من المنيو الأول.</p><a class="cta" href="#/menu" style="display:inline-block;margin-top:16px">المنيو</a></div></section>';return;}
   view.innerHTML=`<section style="padding-top:104px"><div class="wrap" style="max-width:640px">
-   <h2 style="font-size:28px;margin-bottom:6px">إتمام الطلب</h2><p style="color:#9d958a;font-size:13.5px;margin-bottom:20px">الإجمالي النهائي بيتأكد على واتساب. الحالة الافتراضية: قيد التأكيد.</p>
+   <h2 style="font-size:28px;margin-bottom:6px">إتمام الطلب</h2><p style="color:#9d958a;font-size:13.5px;margin-bottom:20px">الأوردر بيتسجل على السيرفر برقم، والحالة «قيد التأكيد» لحد ما الفرع يأكده.</p>
    <form id="cof" style="display:grid;gap:12px">
     <input required name="name" placeholder="الاسم" style="background:#1a1512;border:1px solid var(--line);border-radius:12px;padding:13px;color:#fff;font:inherit">
     <input required name="phone" inputmode="tel" placeholder="الموبايل" style="background:#1a1512;border:1px solid var(--line);border-radius:12px;padding:13px;color:#fff;font:inherit">
@@ -462,18 +462,25 @@ function pageCheckout(){
     <button class="cta" type="submit" style="padding:15px">تأكيد الطلب</button>
     <a href="https://wa.me/201068361383" target="_blank" rel="noopener" class="ghost" style="text-align:center;padding:13px">أو اطلب على واتساب</a>
    </form></div></section>`;
+  const IKEY=(self.crypto&&crypto.randomUUID)?crypto.randomUUID():(String(Date.now())+"-"+Math.random().toString(36).slice(2));
   $("#cof").onsubmit=async e=>{
     e.preventDefault(); if(!BRANCH){toast("اختار فرعك من قسم فروعنا الأول");location.hash="#/branches";return;} const fd=new FormData(e.target); const btn=e.target.querySelector("button[type=submit]");
     btn.disabled=true; btn.textContent="جاري الإرسال...";
     try{
       const r=await fetch(SB.url+"/rest/v1/rpc/place_order",{method:"POST",headers:{apikey:SB.key,Authorization:"Bearer "+SB.key,"Content-Type":"application/json"},
         body:JSON.stringify({p_branch:BRANCH,p_name:fd.get("name"),p_phone:fd.get("phone"),p_address:fd.get("address"),p_notes:fd.get("notes")||"",
-          p_items:CART.map(c=>({bzk:c.bzk,size_label:c.size,qty:c.q}))})});
-      if(!r.ok) throw new Error(await r.text());
+          p_items:CART.map(c=>({bzk:c.bzk,size_label:c.size,qty:c.q})),p_key:IKEY})});
+      if(!r.ok){ const t=await r.text(); throw new Error(t); }
       const d=await r.json();
       CART=[];saveCart();bumpBadge();renderBag();
-      view.innerHTML=`<section style="padding-top:120px"><div class="wrap" style="max-width:560px;text-align:center"><div style="font-size:54px">✅</div><h2 style="margin:14px 0">تم استلام طلبك</h2><p style="color:#b9b1a5;line-height:1.9">رقم الأوردر <b style="color:var(--y)">#${d.order_no}</b><br>الحالة: ${d.status}<br>هنتواصل معاك لتأكيد الإجمالي.</p><a class="cta" href="#/" style="display:inline-block;margin-top:20px">رجوع للرئيسية</a></div></section>`;
-    }catch(err){ btn.disabled=false; btn.textContent="تأكيد الطلب"; toast("مش قادر أرسل الطلب دلوقتي — جرّب واتساب"); }
+      view.innerHTML=`<section style="padding-top:120px"><div class="wrap" style="max-width:560px;text-align:center"><div style="font-size:54px">✅</div><h2 style="margin:14px 0">تم استلام طلبك</h2><div style="background:#1a1512;border:1px solid var(--line);border-radius:16px;padding:18px;margin-top:10px"><div style="font-size:13px;color:#9d958a">رقم الأوردر</div><div style="font-size:34px;font-weight:800;color:var(--y);letter-spacing:1px">#${d.order_no}</div><div style="display:flex;justify-content:space-between;margin-top:14px;font-size:14px;color:#d9d2c6"><span>الإجمالي</span><b>${fmt(d.total)}</b></div><div style="display:flex;justify-content:space-between;margin-top:8px;font-size:14px;color:#d9d2c6"><span>الحالة</span><b>${d.status}</b></div></div><p style="color:#b9b1a5;line-height:1.9;margin-top:14px">هنتواصل معاك على ${fd.get("phone")} لتأكيد الطلب.</p><a class="cta" href="#/" style="display:inline-block;margin-top:16px">رجوع للرئيسية</a></div></section>`;
+      window.__lastOrder={no:d.order_no,total:d.total};
+    }catch(err){ btn.disabled=false; btn.textContent="تأكيد الطلب";
+      const t=String(err&&err.message||"");
+      if(t.indexOf("MISSING_CUSTOMER")>-1) toast("اكتب الاسم والموبايل");
+      else if(t.indexOf("BAD_PHONE")>-1) toast("رقم الموبايل مش صحيح");
+      else if(t.indexOf("EMPTY_CART")>-1) toast("الشنطة فاضية");
+      else toast("مش قادر أرسل الطلب دلوقتي — جرّب تاني أو واتساب"); }
   };
 }
 function countUp(){
