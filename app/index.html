@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>بازوكا — فرايد تشيكن</title>
 <meta name="theme-color" content="#14100D">
-<meta name="bzk-version" content="v3.12-clean">
+<meta name="bzk-version" content="v3.13-hours">
 <meta http-equiv="cache-control" content="no-cache">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -210,6 +210,10 @@ footer a:hover{color:var(--y)}
  .rv{opacity:1;transform:none}
 }
 
+.brhrs{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px;font-size:12.5px;color:#9d958a}
+.brhrs .opn{background:#1e2f1c;color:#8fe08a;border:1px solid #2f4a2e;border-radius:999px;padding:3px 10px;font-weight:700}
+.brhrs .cls{background:#2a2118;color:#c9bda9;border:1px solid #3a2f1f;border-radius:999px;padding:3px 10px;font-weight:700}
+.brhrs .note{color:#b9ad99}
 /* ---- header smart search ---- */
 .hsearch{position:relative;display:flex;align-items:center;gap:8px}
 .hsearch .hsin{display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.06);border:1px solid var(--line);border-radius:12px;padding:8px 12px;width:220px}
@@ -295,7 +299,7 @@ async function loadData(){
     api("categories","?select=id,name,sort&order=sort.asc"),
     api("items","?select=id,bzk,name,description,category_id&order=bzk.asc"),
     api("item_sizes","?select=item_id,label,price"),
-    api("branches","?select=slug,name,area,address,map_url&order=name.asc")
+    api("branches","?select=slug,name,area,address,map_url,open_from,open_to,hours_note&order=name.asc")
   ]);
   CATS=c;ITEMS=i;BRS=b;
   SIZES={};s.forEach(r=>{(SIZES[r.item_id]=SIZES[r.item_id]||[]).push(r)});
@@ -535,9 +539,19 @@ function cardHTML(it){
   <h3><a href="#/meal/${it.bzk}">${it.name}</a></h3><div class="d">${it.description||""}</div>
   <div class="cardfoot"><span class="price">${it.price?fmt(it.price):"اسأل"}</span><button class="addbtn" data-add="${it.bzk}" aria-label="ضيف ${it.name}">+</button></div></article>`;
 }
+function cairoMin(){const p=new Intl.DateTimeFormat("en-GB",{timeZone:"Africa/Cairo",hour:"2-digit",minute:"2-digit",hour12:false}).format(new Date());const a=p.split(":");return (+a[0])*60+(+a[1]);}
+function hm(t){const m=/^(\d{1,2}):(\d{2})$/.exec(String(t||"").trim());return m?(+m[1])*60+(+m[2]):null;}
+function fmtT(t){const m=hm(t);if(m==null)return "";let h=Math.floor(m/60),mm=m%60;const ap=h<12?"ص":"م";let h12=h%12;if(h12===0)h12=12;return h12+(mm?":"+String(mm).padStart(2,"0"):"")+" "+ap;}
+function hoursState(b){
+  const a=hm(b.open_from),z=hm(b.open_to);
+  if(a==null||z==null)return null;
+  const n=cairoMin();
+  const open=a<=z?(n>=a&&n<z):(n>=a||n<z);
+  return {open:open,txt:"من "+fmtT(b.open_from)+" لـ "+fmtT(b.open_to),note:b.hours_note||""};
+}
 function brHTML(b){
   return `<div class="brrow${BRANCH===b.slug?" pick":""}" data-br="${b.slug}"><b>${b.name}</b><span>${[b.area,b.address].filter(Boolean).join(" — ")}</span>
-  <div class="row2"><a href="${b.map_url}" target="_blank" rel="noopener">الخريطة ↗</a><button data-pick="${b.slug}">${BRANCH===b.slug?"مختار":"اختار"}</button></div></div>`;
+  <div class="row2"><a href="${b.map_url}" target="_blank" rel="noopener">الخريطة ↗</a><button data-pick="${b.slug}">${BRANCH===b.slug?"مختار":"اختار"}</button></div>${(function(){const h=hoursState(b);if(!h)return "";return `<div class="brhrs">${h.open?'<span class="opn">مفتوح الآن</span>':'<span class="cls">مقفول دلوقتي</span>'}<span>${h.txt}</span>${h.note?`<span class="note">${h.note}</span>`:""}</div>`;})()}</div>`;
 }
 let curQ="";
 function pageMenu(catId){
