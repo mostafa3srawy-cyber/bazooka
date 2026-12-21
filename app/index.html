@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>بازوكا — فرايد تشيكن</title>
 <meta name="theme-color" content="#14100D">
-<meta name="bzk-version" content="v3.14-icon">
+<meta name="bzk-version" content="v3.15-closed">
 <meta http-equiv="cache-control" content="no-cache">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -215,6 +215,8 @@ footer a:hover{color:var(--y)}
 .brhrs .opn{background:#1e2f1c;color:#8fe08a;border:1px solid #2f4a2e;border-radius:999px;padding:3px 10px;font-weight:700}
 .brhrs .cls{background:#2a2118;color:#c9bda9;border:1px solid #3a2f1f;border-radius:999px;padding:3px 10px;font-weight:700}
 .brhrs .note{color:#b9ad99}
+.closedwarn{display:flex;flex-direction:column;gap:4px;background:#2a1d16;border:1px solid #5a3a22;border-radius:12px;padding:12px 14px;font-size:13px;color:#f0c9a8}
+.closedwarn b{color:#ffb871}
 /* ---- header smart search ---- */
 .hsearch{position:relative;display:flex;align-items:center;gap:8px}
 .hsearch .hsin{display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.06);border:1px solid var(--line);border-radius:12px;padding:8px 12px;width:220px}
@@ -622,6 +624,7 @@ function pageCheckout(){
     <input required name="phone" inputmode="tel" placeholder="الموبايل" style="background:#1a1512;border:1px solid var(--line);border-radius:12px;padding:13px;color:#fff;font:inherit">
     <input required name="address" placeholder="العنوان" style="background:#1a1512;border:1px solid var(--line);border-radius:12px;padding:13px;color:#fff;font:inherit">
     <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;background:#1a1512;border:1px solid var(--line);border-radius:12px;padding:12px 14px"><span style="font-size:13.5px;color:${BRANCH?"#fff":"#9d958a"}">${BRANCH?("الفرع: "+((BRS.find(b=>b.slug===BRANCH)||{}).name||"")):"اختار فرعك من قسم فروعنا الأول"}</span><a href="#/branches" style="color:var(--y);font-size:12.5px">${BRANCH?"غيّر":"اختار"}</a></div>
+    ${(function(){const b=BRS.find(x=>x.slug===BRANCH);const h=b?hoursState(b):null;if(!h)return "";return h.open?"":`<div class="closedwarn"><b>الفرع مقفول دلوقتي</b><span>مواعيده ${h.txt}${h.note?" · "+h.note:""} — تقدر تسجل الأوردر وهيتنفذ أول ما يفتح.</span></div>`;})()}
     <textarea name="notes" rows="2" placeholder="ملاحظات (اختياري)" style="background:#1a1512;border:1px solid var(--line);border-radius:12px;padding:13px;color:#fff;font:inherit"></textarea>
     <div style="display:flex;justify-content:space-between;font-weight:700;padding:6px 2px"><span>الإجمالي</span><span>${fmt(cartTotal())}</span></div>
     <button class="cta" type="submit" style="padding:15px">تأكيد الطلب</button>
