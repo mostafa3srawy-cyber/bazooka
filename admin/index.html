@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <link rel="icon" href="../v1/hd/bazooka-mark.webp">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="bzk-version" content="a1.9.2-badge">
+<meta name="bzk-version" content="a1.9.3-track">
 <title>بازوكا — لوحة التحكم</title>
 <style>
 :root{--y:#FFC400;--bg:#0E0C0A;--card:#171310;--line:#2b241a;--tx:#F5F1E8;--mut:#9d958a}
@@ -160,7 +160,7 @@ let ORDERS=[], OFILTER="all", OQ="", ODAY="all", OBRANCH="", OAuto=localStorage.
 async function loadOrders(){
   const p=$("#pane-orders"); p.innerHTML="<p class='mut'>جاري التحميل…</p>";
   try{
-    ORDERS=await api("/rest/v1/orders?select=id,order_no,customer_name,phone,address,notes,branch_slug,total,status,created_at,ack_at,order_items(name,size_label,qty,price)&order=created_at.desc&limit=300");
+    ORDERS=await api("/rest/v1/orders?select=id,order_no,customer_name,phone,address,notes,branch_slug,total,status,created_at,ack_at,track_token,order_items(name,size_label,qty,price)&order=created_at.desc&limit=300");
     if(!ORDERS.length){p.innerHTML="<p class='mut'>مفيش أوردرات لسه.</p>";return;}
     paintOrders();
   }catch(err){p.innerHTML="<p class='err'>"+esc(err.message)+"</p>";}
@@ -191,6 +191,7 @@ function paintOrders(){
     ${rows.length?`<div style="overflow:auto;margin-top:10px"><table><thead><tr><th>#</th><th>العميل</th><th>الفرع</th><th>الإجمالي</th><th>الحالة</th><th>الاستلام</th><th>التاريخ</th></tr></thead><tbody>
     ${rows.map(o=>`<tr data-id="${o.id}"><td data-l="أوردر"><b>#${o.order_no}</b></td><td data-l="العميل">${esc(o.customer_name)}<a class="mut" href="tel:${esc(o.phone)}" style="color:var(--y);text-decoration:none"> ${esc(o.phone)}</a></td><td data-l="الفرع">${esc(BNAMES[o.branch_slug]||o.branch_slug||"-")}</td><td data-l="الإجمالي">${money(o.total)}</td><td data-l="الحالة"><span class="pill">${esc(o.status)}</span></td><td data-l="الاستلام">${o.ack_at?'<span class="pill" style="background:#1e2f1c;color:#8fe08a;border-color:#2f4a2e">اتسلّم</span>':'<span class="mut">لسه</span>'}</td><td data-l="التاريخ" class="mut">${new Date(o.created_at).toLocaleString("ar-EG")}</td></tr>
     <tr class="det hide" id="d${o.id}"><td colspan="7"><div class="mut" style="margin-bottom:6px">${esc(o.address||"")} ${o.notes?("· "+esc(o.notes)):""}</div>
+      ${o.track_token?`<div class="row" style="gap:8px;margin-bottom:8px;flex-wrap:wrap"><span class="mut">رقم المتابعة</span><code style="font-size:11.5px;background:#100d0a;border:1px solid var(--line);border-radius:8px;padding:4px 8px;direction:ltr">${esc(o.track_token)}</code><button class="ghost" data-cp="${esc(o.track_token)}" style="padding:5px 10px;font-size:12px">انسخ لينك التتبع</button><a href="../track/#${esc(o.track_token)}" target="_blank" rel="noopener" style="color:var(--y);font-size:12px;align-self:center">افتح صفحة التتبع ↗</a></div>`:""}
       ${(o.order_items||[]).map(i=>`<div>${esc(i.name)} ${i.size_label?("("+esc(i.size_label)+")"):""} × ${i.qty} = ${money(i.price*i.qty)}</div>`).join("")}
       <div class="row" style="margin-top:10px"><select data-st="${o.id}" style="max-width:190px">
         ${["قيد التأكيد","تم التأكيد","قيد التحضير","خرج للتوصيل","تم التسليم","ملغي"].map(s=>`<option ${s===o.status?"selected":""}>${s}</option>`).join("")}
@@ -202,6 +203,13 @@ function paintOrders(){
       await api("/rest/v1/orders?id=eq."+id,{method:"PATCH",headers:hdr({"Prefer":"return=minimal"}),body:JSON.stringify({status:st})});
       loadOrders();});
     $("#rf").onclick=loadOrders;
+    p.querySelectorAll("[data-cp]").forEach(b=>b.onclick=e=>{
+      e.stopPropagation();
+      const url=new URL("../track/#"+b.dataset.cp,location.href).href;
+      const done=()=>{b.textContent="اتنسخ ✓";setTimeout(()=>b.textContent="انسخ لينك التتبع",1600);};
+      if(navigator.clipboard&&navigator.clipboard.writeText) navigator.clipboard.writeText(url).then(done).catch(()=>{b.textContent="مش قادر أنسخ";});
+      else { const t=document.createElement("textarea");t.value=url;document.body.appendChild(t);t.select();try{document.execCommand("copy");done();}catch(_){b.textContent="مش قادر أنسخ";}t.remove(); }
+    });
     p.querySelectorAll("[data-of]").forEach(b=>b.onclick=()=>{OFILTER=b.dataset.of;paintOrders();});
     p.querySelectorAll("[data-od]").forEach(b=>b.onclick=()=>{ODAY=b.dataset.od;paintOrders();});
     $("#obr").onchange=e=>{OBRANCH=e.target.value;paintOrders();};
