@@ -311,7 +311,7 @@ let CATS=[],ITEMS=[],SIZES={},BRS=[],TOPITEMS=[];
 async function loadData(){
   const [c,i,s,b]=await Promise.all([
     api("categories","?select=id,name,sort&order=sort.asc"),
-    api("items","?select=id,bzk,name,description,category_id&order=bzk.asc"),
+    api("items","?select=id,bzk,name,description,category_id&active=is.true&order=bzk.asc"),
     api("item_sizes","?select=item_id,label,price"),
     api("branches","?select=slug,name,area,address,map_url,open_from,open_to,hours_note&order=name.asc")
   ]);
