@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <link rel="icon" href="../v1/hd/bazooka-mark.webp">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="bzk-version" content="t1.1-track">
+<meta name="bzk-version" content="t1.2-reorder">
 <title>بازوكا — متابعة الطلب</title>
 <style>
 :root{--y:#FFC400;--bg:#0E0C0A;--card:#171310;--line:#2b241a;--tx:#F5F1E8;--mut:#9d958a}
@@ -60,7 +60,16 @@ function render(o){
       '<div class="row"><span>الفرع استلم الأوردر؟</span><b>'+(o.ack?"أيوه":"لسه — قيد الاستلام")+'</b></div>'+
     '</div>'+
     '<div style="margin-top:12px">'+(o.items||[]).map(i=>'<div class="row"><span>'+esc(i.name)+(i.size?(" ("+esc(i.size)+")"):"")+' × '+i.qty+'</span><b>'+money(i.price*i.qty)+'</b></div>').join("")+'</div>'+
+    ((o.items||[]).some(i=>i.bzk)?'<button id="again" style="margin-top:14px;width:100%;padding:13px;border-radius:12px;border:0;background:var(--y);color:#111;font-weight:800;font-size:15px;cursor:pointer">أطلب تاني نفس الحاجة</button>':'')+
   '</div>';
+  const ag=$("#again");
+  if(ag) ag.onclick=()=>{
+    const cart=(o.items||[]).filter(i=>i.bzk).map(i=>({k:i.bzk+"|"+(i.size||""),bzk:i.bzk,name:i.name,size:i.size||"",price:+i.price,q:i.qty}));
+    if(!cart.length) return;
+    localStorage.setItem("bzk_cart",JSON.stringify(cart));
+    if(o.branch_slug) localStorage.setItem("bzk_branch",o.branch_slug);
+    location.href="../site/#/checkout";
+  };
 }
 async function load(t){
   $("#msg").textContent="";
