@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>بازوكا — فرايد تشيكن</title>
 <meta name="theme-color" content="#14100D">
-<meta name="bzk-version" content="v3.16-spy">
+<meta name="bzk-version" content="v3.17-top">
 <meta http-equiv="cache-control" content="no-cache">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -296,7 +296,7 @@ async function api(path,q=""){
   if(!r.ok) throw new Error("api "+r.status);
   return r.json();
 }
-let CATS=[],ITEMS=[],SIZES={},BRS=[];
+let CATS=[],ITEMS=[],SIZES={},BRS=[],TOPITEMS=[];
 async function loadData(){
   const [c,i,s,b]=await Promise.all([
     api("categories","?select=id,name,sort&order=sort.asc"),
@@ -305,6 +305,7 @@ async function loadData(){
     api("branches","?select=slug,name,area,address,map_url,open_from,open_to,hours_note&order=name.asc")
   ]);
   CATS=c;ITEMS=i;BRS=b;
+  try{ const tr=await fetch(SB.url+"/rest/v1/rpc/top_items",{method:"POST",headers:{apikey:SB.key,Authorization:"Bearer "+SB.key,"Content-Type":"application/json"},body:JSON.stringify({p_limit:8})}); TOPITEMS=tr.ok?(await tr.json())||[]:[]; }catch(e){ TOPITEMS=[]; }
   SIZES={};s.forEach(r=>{(SIZES[r.item_id]=SIZES[r.item_id]||[]).push(r)});
   ITEMS.forEach(it=>{const sz=SIZES[it.id]||[];it.price=sz.length?Math.min(...sz.map(x=>+x.price)):0;it.sizes=sz});
 }
@@ -515,7 +516,10 @@ function reveal(){
 /* ---------- pages ---------- */
 function pageHome(){
   const offers=CATS[0]?ITEMS.filter(i=>i.category_id===CATS[0].id).slice(0,6):[];
-  const pick=[...ITEMS].sort((a,b)=>b.price-a.price).slice(0,8);
+  const topList=(TOPITEMS||[]).map(t=>ITEMS.find(i=>i.bzk===+t.bzk)).filter(Boolean);
+  const pick=topList.length?topList:[...ITEMS].sort((a,b)=>b.price-a.price).slice(0,8);
+  const pickTitle=topList.length?"الأكثر طلباً":"اختيارات بازوكا";
+  const pickSub=topList.length?"اللي الناس بتطلبه أكتر":"أقوى حاجة في المنيو عندنا";
   view.innerHTML=`
   <section id="hero"><div class="heroglow"></div><div class="wrap herogrid">
     <div>
@@ -531,7 +535,7 @@ function pageHome(){
   </div></section>
   <section><div class="wrap"><div class="sechead rv"><div><h2>أقوى العروض</h2><p>كومبوهات تكفي فردين وتلاتة</p></div><a class="ghost" href="#/combos">كل العروض</a></div>
     <div class="rail" data-stagger>${offers.map(cardHTML).join("")}</div></div></section>
-  <section><div class="wrap"><div class="sechead rv"><div><h2>الأكثر طلباً</h2><p>${ITEMS.length} صنف في ${CATS.length} أقسام</p></div><a class="ghost" href="#/menu">المنيو كامل</a></div>
+  <section><div class="wrap"><div class="sechead rv"><div><h2>${pickTitle}</h2><p>${pickSub}</p></div><a class="ghost" href="#/menu">المنيو كامل</a></div>
     <div class="grid" data-stagger>${pick.map(cardHTML).join("")}</div></div></section>
   <section><div class="wrap rv"><div class="sechead"><div><h2>فروعنا</h2><p>اختار الأقرب لك</p></div><a class="ghost" href="#/branches">كل الفروع</a></div>
     <div class="brlist">${BRS.slice(0,3).map(brHTML).join("")}</div></div></section>`;
