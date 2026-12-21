@@ -84,6 +84,174 @@
       g.appendChild(el('ellipse', { rx: 7, ry: 4.6, cx: -2, cy: -2, fill: '#FFF6D8', opacity: .55 }));
       return g;
     },
+    fries(s) {
+      const g = el('g', { transform: `scale(${s})` });
+      const r = rnd(303);
+      for (let i = 0; i < 11; i++) {
+        const a = -62 + i * 12 + (r() - .5) * 10, len = 26 + r() * 12;
+        const x = (r() - .5) * 12, y = (r() - .5) * 8;
+        g.appendChild(el('rect', {
+          x: -3.1, y: -len / 2, width: 6.2, height: len, rx: 2.6,
+          fill: r() > .5 ? 'url(#fryG)' : '#E9B44E',
+          transform: `translate(${x} ${y}) rotate(${a})`
+        }));
+      }
+      return g;
+    },
+    wedges(s) {
+      const g = el('g', { transform: `scale(${s})` });
+      const r = rnd(313);
+      for (let i = 0; i < 4; i++) {
+        const a = i * 84 + r() * 20;
+        g.appendChild(el('path', {
+          d: 'M-4,-16 Q4,-18 6,-6 Q7,4 2,15 Q-3,16 -5,6 Q-8,-6 -4,-16 Z',
+          fill: 'url(#fryG)', stroke: '#B87A2A', 'stroke-width': .8,
+          transform: `rotate(${a}) translate(${(r() - .5) * 14} ${(r() - .5) * 12})`
+        }));
+      }
+      return g;
+    },
+    slaw(s) {
+      const g = el('g', { transform: `scale(${s})` });
+      g.appendChild(el('ellipse', { cy: 9, rx: 15, ry: 5, fill: '#000', opacity: .28, filter: 'url(#blur3)' }));
+      g.appendChild(el('path', { d: 'M-15,-2 L-11,14 Q0,17 11,14 L15,-2 Z', fill: '#F4EFE6' }));
+      g.appendChild(el('path', { d: 'M-15,-2 L-11,14 Q0,17 11,14 L15,-2 Z', fill: 'none', stroke: '#CFC6B8', 'stroke-width': 1 }));
+      g.appendChild(el('ellipse', { cy: -2, rx: 15, ry: 6, fill: 'url(#slawG)' }));
+      const r = rnd(323);
+      for (let i = 0; i < 16; i++) {
+        const x = (r() - .5) * 24, y = -2 + (r() - .5) * 8;
+        g.appendChild(el('rect', { x, y, width: 2 + r() * 5, height: 1.6, rx: .8, fill: r() > .5 ? '#F7F3EA' : '#E8A88E', opacity: .95, transform: `rotate(${r() * 180} ${x} ${y})` }));
+      }
+      return g;
+    },
+    bun(s) {
+      const g = el('g', { transform: `scale(${s})` });
+      g.appendChild(el('ellipse', { cy: 10, rx: 18, ry: 5, fill: '#000', opacity: .3, filter: 'url(#blur3)' }));
+      g.appendChild(el('ellipse', { cy: 0, rx: 18, ry: 12, fill: 'url(#bunG)' }));
+      g.appendChild(el('path', { d: 'M-17,2 Q0,9 17,2', stroke: '#B07A2E', 'stroke-width': 1.4, fill: 'none', opacity: .5 }));
+      const r = rnd(333);
+      for (let i = 0; i < 9; i++) {
+        const a = r() * 6.28, d = r() * 11;
+        g.appendChild(el('ellipse', { cx: Math.cos(a) * d, cy: Math.sin(a) * d * .7, rx: 1.5, ry: 1, fill: '#F6E0AE', opacity: .7 }));
+      }
+      return g;
+    },
+    drink(s) {
+      const g = el('g', { transform: `scale(${s})` });
+      g.appendChild(el('ellipse', { cy: 12, rx: 12, ry: 4, fill: '#000', opacity: .3, filter: 'url(#blur3)' }));
+      g.appendChild(el('circle', { r: 12, fill: 'url(#drinkG)' }));
+      g.appendChild(el('circle', { r: 8.5, fill: '#2A211A' }));
+      g.appendChild(el('rect', { x: -1.6, y: -18, width: 3.2, height: 14, rx: 1.4, fill: '#F0E6D2', transform: 'rotate(12)' }));
+      return g;
+    },
+    saucePool(s) {
+      const g = el('g', { transform: `scale(${s})` });
+      g.appendChild(el('path', { d: blob(0, 0, 52, 0.34, 909, 40), fill: 'url(#saucePoolG)', opacity: .9 }));
+      g.appendChild(el('path', { d: blob(0, 0, 52, 0.34, 909, 40), fill: 'none', stroke: '#6E120B', 'stroke-width': 1.6, opacity: .35 }));
+      g.appendChild(el('ellipse', { cx: -12, cy: -12, rx: 20, ry: 11, fill: '#FFF', opacity: .13, filter: 'url(#blur8)' }));
+      return g;
+    },
+    cheesePool(s) {
+      const g = el('g', { transform: `scale(${s})` });
+      g.appendChild(el('path', { d: blob(0, 0, 50, 0.3, 919, 40), fill: 'url(#cheesePoolG)', opacity: .95 }));
+      const r = rnd(343);
+      for (let i = 0; i < 7; i++) {
+        const a = r() * 6.28, d = r() * 40;
+        g.appendChild(el('ellipse', { cx: Math.cos(a) * d, cy: Math.sin(a) * d * .8, rx: 6 + r() * 12, ry: 4 + r() * 8, fill: '#FFFBEA', opacity: .35 }));
+      }
+      return g;
+    },
+    chicken(s) {
+      const g = el('g', { transform: `scale(${s})` });
+      g.appendChild(el('path', {
+        d: 'M-13,1 C-15,-4 -12,-9 -7,-11 C-4,-14 1,-13 4,-12 C8,-14 13,-10 14,-5 C16,-1 14,4 11,6 C9,10 4,12 0,11 C-4,13 -9,11 -11,8 C-14,6 -14,4 -13,1 Z',
+        fill: 'url(#chickG)'
+      }));
+      const r = rnd(11);
+      for (let i = 0; i < 26; i++) {
+        const a = r() * 6.28, d = Math.sqrt(r()) * 11;
+        g.appendChild(el('circle', { cx: Math.cos(a) * d, cy: Math.sin(a) * d * .85, r: .8 + r() * 1.6, fill: r() > .45 ? '#B9660F' : '#F8D08C', opacity: .5 }));
+      }
+      g.appendChild(el('ellipse', { cx: -3.5, cy: -4.5, rx: 5, ry: 3.2, fill: '#FFE0A8', opacity: .28, transform: 'rotate(-20 -3.5 -4.5)' }));
+      return g;
+    },
+    fries(s) {
+      const g = el('g', { transform: `scale(${s})` });
+      const r = rnd(303);
+      for (let i = 0; i < 11; i++) {
+        const a = -62 + i * 12 + (r() - .5) * 10, len = 26 + r() * 12;
+        const x = (r() - .5) * 12, y = (r() - .5) * 8;
+        g.appendChild(el('rect', {
+          x: -3.1, y: -len / 2, width: 6.2, height: len, rx: 2.6,
+          fill: r() > .5 ? 'url(#fryG)' : '#E9B44E',
+          transform: `translate(${x} ${y}) rotate(${a})`
+        }));
+      }
+      return g;
+    },
+    wedges(s) {
+      const g = el('g', { transform: `scale(${s})` });
+      const r = rnd(313);
+      for (let i = 0; i < 4; i++) {
+        const a = i * 84 + r() * 20;
+        g.appendChild(el('path', {
+          d: 'M-4,-16 Q4,-18 6,-6 Q7,4 2,15 Q-3,16 -5,6 Q-8,-6 -4,-16 Z',
+          fill: 'url(#fryG)', stroke: '#B87A2A', 'stroke-width': .8,
+          transform: `rotate(${a}) translate(${(r() - .5) * 14} ${(r() - .5) * 12})`
+        }));
+      }
+      return g;
+    },
+    slaw(s) {
+      const g = el('g', { transform: `scale(${s})` });
+      g.appendChild(el('ellipse', { cy: 9, rx: 15, ry: 5, fill: '#000', opacity: .28, filter: 'url(#blur3)' }));
+      g.appendChild(el('path', { d: 'M-15,-2 L-11,14 Q0,17 11,14 L15,-2 Z', fill: '#F4EFE6' }));
+      g.appendChild(el('path', { d: 'M-15,-2 L-11,14 Q0,17 11,14 L15,-2 Z', fill: 'none', stroke: '#CFC6B8', 'stroke-width': 1 }));
+      g.appendChild(el('ellipse', { cy: -2, rx: 15, ry: 6, fill: 'url(#slawG)' }));
+      const r = rnd(323);
+      for (let i = 0; i < 16; i++) {
+        const x = (r() - .5) * 24, y = -2 + (r() - .5) * 8;
+        g.appendChild(el('rect', { x, y, width: 2 + r() * 5, height: 1.6, rx: .8, fill: r() > .5 ? '#F7F3EA' : '#E8A88E', opacity: .95, transform: `rotate(${r() * 180} ${x} ${y})` }));
+      }
+      return g;
+    },
+    bun(s) {
+      const g = el('g', { transform: `scale(${s})` });
+      g.appendChild(el('ellipse', { cy: 10, rx: 18, ry: 5, fill: '#000', opacity: .3, filter: 'url(#blur3)' }));
+      g.appendChild(el('ellipse', { cy: 0, rx: 18, ry: 12, fill: 'url(#bunG)' }));
+      g.appendChild(el('path', { d: 'M-17,2 Q0,9 17,2', stroke: '#B07A2E', 'stroke-width': 1.4, fill: 'none', opacity: .5 }));
+      const r = rnd(333);
+      for (let i = 0; i < 9; i++) {
+        const a = r() * 6.28, d = r() * 11;
+        g.appendChild(el('ellipse', { cx: Math.cos(a) * d, cy: Math.sin(a) * d * .7, rx: 1.5, ry: 1, fill: '#F6E0AE', opacity: .7 }));
+      }
+      return g;
+    },
+    drink(s) {
+      const g = el('g', { transform: `scale(${s})` });
+      g.appendChild(el('ellipse', { cy: 12, rx: 12, ry: 4, fill: '#000', opacity: .3, filter: 'url(#blur3)' }));
+      g.appendChild(el('circle', { r: 12, fill: 'url(#drinkG)' }));
+      g.appendChild(el('circle', { r: 8.5, fill: '#2A211A' }));
+      g.appendChild(el('rect', { x: -1.6, y: -18, width: 3.2, height: 14, rx: 1.4, fill: '#F0E6D2', transform: 'rotate(12)' }));
+      return g;
+    },
+    saucePool(s) {
+      const g = el('g', { transform: `scale(${s})` });
+      g.appendChild(el('path', { d: blob(0, 0, 52, 0.34, 909, 40), fill: 'url(#saucePoolG)', opacity: .9 }));
+      g.appendChild(el('path', { d: blob(0, 0, 52, 0.34, 909, 40), fill: 'none', stroke: '#6E120B', 'stroke-width': 1.6, opacity: .35 }));
+      g.appendChild(el('ellipse', { cx: -12, cy: -12, rx: 20, ry: 11, fill: '#FFF', opacity: .13, filter: 'url(#blur8)' }));
+      return g;
+    },
+    cheesePool(s) {
+      const g = el('g', { transform: `scale(${s})` });
+      g.appendChild(el('path', { d: blob(0, 0, 50, 0.3, 919, 40), fill: 'url(#cheesePoolG)', opacity: .95 }));
+      const r = rnd(343);
+      for (let i = 0; i < 7; i++) {
+        const a = r() * 6.28, d = r() * 40;
+        g.appendChild(el('ellipse', { cx: Math.cos(a) * d, cy: Math.sin(a) * d * .8, rx: 6 + r() * 12, ry: 4 + r() * 8, fill: '#FFFBEA', opacity: .35 }));
+      }
+      return g;
+    },
     chicken(s) {
       const g = el('g', { transform: `scale(${s})` });
       g.appendChild(el('path', { d: 'M-12,2 C-13,-7 -6,-12 1,-11 C9,-10 13,-4 12,2 C11,8 5,12 -1,11 C-7,10 -11,8 -12,2 Z', fill: 'url(#chickG)' }));
@@ -156,9 +324,34 @@
     <radialGradient id="chickG" cx="36%" cy="28%" r="80%">
       <stop offset="0" stop-color="#EFB45E"/><stop offset="58%" stop-color="#CE8127"/><stop offset="100%" stop-color="#9A5412"/>
     </radialGradient>
+    <radialGradient id="fryG" cx="34%" cy="24%" r="84%">
+      <stop offset="0" stop-color="#FBD46B"/><stop offset="60%" stop-color="#EDB93F"/><stop offset="100%" stop-color="#C98C1E"/>
+    </radialGradient>
+    <radialGradient id="bunG" cx="34%" cy="26%" r="80%">
+      <stop offset="0" stop-color="#F2D49A"/><stop offset="58%" stop-color="#DFAE63"/><stop offset="100%" stop-color="#B47C2F"/>
+    </radialGradient>
+    <radialGradient id="drinkG" cx="34%" cy="26%" r="80%">
+      <stop offset="0" stop-color="#3B3129"/><stop offset="100%" stop-color="#151210"/>
+    </radialGradient>
+    <radialGradient id="slawG" cx="40%" cy="30%" r="76%">
+      <stop offset="0" stop-color="#FBF7EC"/><stop offset="70%" stop-color="#EFE3D2"/><stop offset="100%" stop-color="#D9C6AE"/>
+    </radialGradient>
+    <radialGradient id="saucePoolG" cx="36%" cy="28%" r="78%">
+      <stop offset="0" stop-color="#D4402A"/><stop offset="60%" stop-color="#B22B1A"/><stop offset="100%" stop-color="#7C150D"/>
+    </radialGradient>
+    <radialGradient id="cheesePoolG" cx="36%" cy="28%" r="78%">
+      <stop offset="0" stop-color="#FFE9A8"/><stop offset="60%" stop-color="#F2C95F"/><stop offset="100%" stop-color="#D3A02C"/>
+    </radialGradient>
     <radialGradient id="gloss" cx="50%" cy="50%" r="50%">
       <stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset="100%" stop-color="#fff" stop-opacity="0"/>
     </radialGradient>
+    <pattern id="check" width="13" height="13" patternUnits="userSpaceOnUse">
+      <rect width="13" height="13" fill="#E7D8B6"/>
+      <rect width="6.5" height="6.5" fill="#3A3226"/><rect x="6.5" y="6.5" width="6.5" height="6.5" fill="#3A3226"/>
+    </pattern>
+    <linearGradient id="boxG" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#2A231C"/><stop offset="100%" stop-color="#120F0C"/>
+    </linearGradient>
     <filter id="soft" x="-40%" y="-40%" width="180%" height="180%">
       <feDropShadow dx="0" dy="2.5" stdDeviation="2.6" flood-color="#3A1B05" flood-opacity=".5"/>
     </filter>
@@ -180,15 +373,46 @@
     const cP = 'cp' + Math.random().toString(36).slice(2, 7);
     const clipPaths = el('defs');
 
-    // الطبق
+    // الطبق (للبيتزا فقط)
+    if (cfg.base !== 'box') {
     svg.appendChild(el('circle', { cx: CX, cy: CY + 6, r: R * 1.13, fill: 'url(#plateG)' }));
     svg.appendChild(el('circle', { cx: CX, cy: CY + 6, r: R * 1.13, fill: 'none', stroke: '#3A3026', 'stroke-width': 1.5, opacity: .8 }));
     svg.appendChild(el('circle', { cx: CX, cy: CY + 6, r: R * 1.06, fill: 'none', stroke: '#0B0908', 'stroke-width': 8, opacity: .45, filter: 'url(#blur3)' }));
+    }
 
     // ظل البيتزا
     svg.appendChild(el('ellipse', { cx: CX, cy: CY + 10, rx: R * 1.0, ry: R * 0.97, fill: '#000', opacity: .62, filter: 'url(#blur18)' }));
 
+    // ---- قاعدة الطبق: بيتزا أو بوكس ----
+    if (cfg.base === 'box') {
+      const bw = R * 1.72, bh = R * 1.5, rx = 16;
+      const boxRect = (x, y, w, h, r2) => `M${x + r2},${y} H${x + w - r2} Q${x + w},${y} ${x + w},${y + r2} V${y + h - r2} Q${x + w},${y + h} ${x + w - r2},${y + h} H${x + r2} Q${x},${y + h} ${x},${y + h - r2} V${y + r2} Q${x},${y} ${x + r2},${y} Z`;
+      const X = CX - bw / 2, Y = CY - bh / 2;
+      svg.appendChild(el('path', { d: boxRect(X, Y + 10, bw, bh, rx), fill: '#000', opacity: .6, filter: 'url(#blur18)' }));
+      svg.appendChild(el('path', { d: boxRect(X, Y, bw, bh, rx), fill: 'url(#boxG)' }));
+      svg.appendChild(el('path', { d: boxRect(X + 7, Y + 7, bw - 14, bh - 14, rx - 5), fill: 'url(#check)', opacity: .55 }));
+      svg.appendChild(el('path', { d: boxRect(X + 7, Y + 7, bw - 14, bh - 14, rx - 5), fill: '#000', opacity: .34 }));
+      svg.appendChild(el('path', { d: boxRect(X + 7, Y + 7, bw - 14, bh - 14, rx - 5), fill: 'none', stroke: '#000', 'stroke-width': 12, opacity: .4, filter: 'url(#blur6)' }));
+      svg.appendChild(el('path', { d: boxRect(X, Y, bw, bh, rx), fill: 'none', stroke: '#FFC400', 'stroke-width': 5, opacity: .95 }));
+      const n = size.pieces || 3;
+      const cols = n <= 3 ? 3 : 3, rows = Math.ceil(n / cols);
+      const iw = bw - 56, ih = bh - 54;
+      const rp = rnd(555);
+      for (let i = 0; i < n; i++) {
+        const c = i % cols, r = Math.floor(i / cols);
+        const x = X + 28 + (iw / cols) * (c + .5) + (rp() - .5) * 10;
+        const y = Y + 27 + (ih / rows) * (r + .5) + (rp() - .5) * 8;
+        const psc = 2.5 * (R / 150);
+        const art = ART.chicken(1);
+        art.setAttribute('transform', `translate(${x.toFixed(1)},${y.toFixed(1)}) rotate(${(rp() * 40 - 20).toFixed(0)}) scale(${psc.toFixed(2)})`);
+        art.setAttribute('filter', 'url(#soft)');
+        const wg = el('g', { class: 'pop' }); wg.appendChild(art); svg.appendChild(wg);
+      }
+      svg.appendChild(el('path', { d: boxRect(X, Y, bw, bh, rx), fill: 'none', stroke: '#FFC400', 'stroke-width': 5, opacity: .95 }));
+    }
+
     // ---- العجينة ----
+    if (cfg.base !== 'box') {
     const crustD = blob(CX, CY, R, 0.045, 21);
     clipPaths.appendChild(Object.assign(el('clipPath', { id: cP + 'crust' }), { innerHTML: `<path d="${crustD}"/>` }));
     const gDough = el('g', { class: 'ly ly-dough' });
@@ -238,8 +462,10 @@
       }
     }
     svg.appendChild(gDough);
+    }
 
     // ---- الصوص ----
+    if (cfg.base !== 'box') {
     const sauce = cfg.sauces.find(s => s.id === state.sauce);
     const white = sauce && sauce.white;
     const rS = R * 0.868;
@@ -296,6 +522,7 @@
       gCheese.appendChild(el('ellipse', { cx: CX - rC * .3, cy: CY - rC * .36, rx: rC * .4, ry: rC * .22, fill: 'url(#gloss)', opacity: .14, filter: 'url(#blur8)' }));
     }
     svg.appendChild(gCheese);
+    }
 
     // إضاءة دافية على الطبق
     svg.appendChild(el('ellipse', {
@@ -309,6 +536,30 @@
     cfg.toppings.forEach(t => {
       const sel = state.toppings[t.id];
       if (!sel) return;
+      if (t.surface) {
+        const id = cP + 'surf' + t.id;
+        const rq = (sel.p === 'full') ? { x: 0, y: 0, width: 400, height: 400 }
+          : (sel.p === 'half') ? (sel.side === 'l' ? { x: 0, y: 0, width: CX, height: 400 } : { x: CX, y: 0, width: 200, height: 400 })
+            : { x: (sel.q === 0 || sel.q === 1) ? CX : 0, y: (sel.q === 0 || sel.q === 3) ? 0 : CY, width: 200, height: 200 };
+        clipPaths.appendChild(Object.assign(el('clipPath', { id }), { innerHTML: `<rect x="${rq.x}" y="${rq.y}" width="${rq.width}" height="${rq.height}"/>` }));
+        const g = el('g', { 'clip-path': `url(#${id})`, class: 'pop' });
+        const art = ART[t.art]((t.scale || 1.35) * (R / 150));
+        art.setAttribute('transform', `translate(${CX},${CY})`);
+        g.appendChild(art);
+        gTop.appendChild(g);
+        return;
+      }
+      if (t.fixed) {
+        const g = el('g', { class: 'pop', filter: 'url(#soft)' });
+        t.fixed.forEach(f => {
+          const fsc = (f.sc || 1) * (R / 150);
+          const art = ART[t.art](1);
+          art.setAttribute('transform', `translate(${CX + f.x * R},${CY + f.y * R}) rotate(${f.rot || 0}) scale(${fsc.toFixed(2)})`);
+          g.appendChild(art);
+        });
+        gTop.appendChild(g);
+        return;
+      }
       const count = Math.round((t.density || 1) * size.count);
       const sl = slotsFor(t.seed || 100, count, R);
       const g = el('g', { filter: 'url(#soft)' });
@@ -347,21 +598,17 @@
     const state = {
       size: opts.size || cfg.sizes[1].id,
       crust: opts.crust || cfg.crusts[0].id,
-      sauce: opts.sauce || cfg.sauces[0].id,
-      cheese: opts.cheese || cfg.cheeses[0].id,
+      sauce: opts.sauce || (cfg.sauces[0] || {}).id || null,
+      cheese: opts.cheese || (cfg.cheeses[0] || {}).id || null,
       toppings: Object.assign({}, opts.toppings || {}),
       extras: new Set(opts.extras || []),
       step: opts.step || 0
     };
     let placing = null;
 
-    const steps = [
-      { key: 'size', label: 'المقاس' },
-      { key: 'crust', label: 'العجينة' },
-      { key: 'sauce', label: 'الصوص' },
-      { key: 'cheese', label: 'الجبنة' },
-      { key: 'toppings', label: 'الإضافات' }
-    ];
+    const DEF = { size: 'المقاس', crust: 'العجينة', sauce: 'الصوص', cheese: 'الجبنة', toppings: 'الإضافات' };
+    const steps = (cfg.stepList || ['size', 'crust', 'sauce', 'cheese', 'toppings'])
+      .map(k => ({ key: k, label: (cfg.stepLabels && cfg.stepLabels[k]) || DEF[k] }));
     const portionLabel = (sel) => {
       if (sel.p === 'full') return 'كامل';
       if (sel.p === 'half') return sel.side === 'l' ? 'نص شمال' : 'نص يمين';
