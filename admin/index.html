@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="bzk-version" content="a1.1-admin">
+<meta name="bzk-version" content="a1.2-admin">
 <title>بازوكا — لوحة التحكم</title>
 <style>
 :root{--y:#FFC400;--bg:#0E0C0A;--card:#171310;--line:#2b241a;--tx:#F5F1E8;--mut:#9d958a}
@@ -33,6 +33,7 @@ tr:hover td{background:#1d1813}
 .row{display:flex;gap:8px;align-items:center}
 .mut{color:var(--mut);font-size:12.5px}
 .hide{display:none!important}
+.icard{border:1px solid var(--line);border-radius:12px;padding:12px;margin-top:10px;background:#100d0a}
 @media(max-width:720px){
  h1{font-size:15px}
  header{flex-wrap:wrap}
@@ -137,12 +138,18 @@ async function loadItems(){
   const p=$("#pane-items"); p.innerHTML="<p class='mut'>جاري التحميل…</p>";
   try{
     const rows=await api("/rest/v1/items?select=bzk,name,active,item_sizes(id,label,price)&order=bzk&limit=300");
-    p.innerHTML=`<div class="row" style="justify-content:space-between"><h2 style="margin:0;font-size:17px">الأصناف والأسعار (${rows.length})</h2><input id="q" placeholder="دور على صنف…" style="max-width:240px"></div>
-    <div style="overflow:auto;margin-top:10px"><table><thead><tr><th>الكود</th><th>الصنف</th><th>الحجم</th><th>السعر</th><th></th></tr></thead><tbody id="ib">
-    ${rows.map(i=>(i.item_sizes&&i.item_sizes.length?i.item_sizes:[{id:null,label:"",price:""}]).map((s,ix)=>`<tr data-name="${esc(i.name)}"><td data-l="الكود">${ix===0?i.bzk:""}</td><td data-l="الصنف">${ix===0?esc(i.name):""}</td><td data-l="الحجم">${esc(s.label||"أساسي")}</td>
-      <td data-l="السعر"><input data-sid="${s.id||""}" value="${s.price===null?"":s.price}" style="max-width:110px" inputmode="decimal"></td><td>${s.id?`<button class="ghost" data-pr="${s.id}">حفظ</button>`:""}</td></tr>`).join("")).join("")}
-    </tbody></table></div>`;
-    $("#q").oninput=e=>{const v=e.target.value.trim();document.querySelectorAll("#ib tr").forEach(tr=>tr.classList.toggle("hide",v&&tr.dataset.name.indexOf(v)===-1));};
+    p.innerHTML=`<div class="row" style="justify-content:space-between;flex-wrap:wrap;gap:8px"><h2 style="margin:0;font-size:17px">الأصناف والأسعار (${rows.length})</h2><input id="q" placeholder="دور على صنف…" style="max-width:240px"></div>
+    <div id="ib" style="margin-top:6px">
+    ${rows.map(i=>`<div class="icard" data-name="${esc(i.name)}" data-bzk="${i.bzk}">
+      <div class="row" style="justify-content:space-between"><b style="font-size:14px">${esc(i.name)}</b><span class="mut">#${i.bzk}</span></div>
+      ${(i.item_sizes&&i.item_sizes.length?i.item_sizes:[{id:null,label:"",price:""}]).map(s=>`<div class="row" style="gap:8px;margin-top:8px">
+        <span class="mut" style="min-width:64px">${esc(s.label||"أساسي")}</span>
+        <input data-sid="${s.id||""}" value="${s.price===null?"":s.price}" style="max-width:110px" inputmode="decimal">
+        ${s.id?`<button class="ghost" data-pr="${s.id}">حفظ</button>`:""}
+      </div>`).join("")}
+    </div>`).join("")}
+    </div>`;
+    $("#q").oninput=e=>{const v=e.target.value.trim();document.querySelectorAll("#ib .icard").forEach(c=>c.classList.toggle("hide",v&&c.dataset.name.indexOf(v)===-1));};
     p.querySelectorAll("[data-pr]").forEach(b=>b.onclick=async()=>{
       const inp=p.querySelector('[data-sid="'+b.dataset.pr+'"]'); const val=Number(inp.value);
       if(!isFinite(val)||val<0){alert("سعر غير صحيح");return;}
