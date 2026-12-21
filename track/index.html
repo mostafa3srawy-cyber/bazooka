@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <link rel="icon" href="../v1/hd/bazooka-mark.webp">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="bzk-version" content="t1.2-reorder">
+<meta name="bzk-version" content="t1.3-hours">
 <title>بازوكا — متابعة الطلب</title>
 <style>
 :root{--y:#FFC400;--bg:#0E0C0A;--card:#171310;--line:#2b241a;--tx:#F5F1E8;--mut:#9d958a}
@@ -24,6 +24,7 @@ button{cursor:pointer;border:0;border-radius:10px;padding:12px 18px;background:v
 .steps{display:flex;gap:6px;margin-top:14px}
 .steps div{flex:1;height:6px;border-radius:99px;background:#2b241a}
 .steps div.on{background:var(--y)}
+.opn{color:#8fe08a}.cls{color:#ffb871}
 </style>
 </head>
 <body>
@@ -43,6 +44,14 @@ const $=s=>document.querySelector(s);
 const money=n=>(Math.round(Number(n)||0)).toLocaleString("ar-EG")+" ج.م";
 const esc=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 let _auto=setInterval(reload,20000);
+function cairoMin(){const p=new Intl.DateTimeFormat("en-GB",{timeZone:"Africa/Cairo",hour:"2-digit",minute:"2-digit",hour12:false}).format(new Date());const a=p.split(":");return (+a[0])*60+(+a[1]);}
+function hm(t){const m=/^(\d{1,2}):(\d{2})$/.exec(String(t||"").trim());return m?(+m[1])*60+(+m[2]):null;}
+function fmtT(t){const m=hm(t);if(m==null)return "";let h=Math.floor(m/60),mm=m%60;const ap=h<12?"ص":"م";let h12=h%12;if(h12===0)h12=12;return h12+(mm?":"+String(mm).padStart(2,"0"):"")+" "+ap;}
+function branchState(h){
+  if(!h) return null; const a=hm(h.from),z=hm(h.to); if(a==null||z==null) return null;
+  const n=cairoMin(); const open=a<=z?(n>=a&&n<z):(n>=a||n<z);
+  return {open,txt:"من "+fmtT(h.from)+" لـ "+fmtT(h.to)+(h.note?" · "+h.note:"")};
+}
 const STEPS=["قيد التأكيد","تم التأكيد","قيد التحضير","خرج للتوصيل","تم التسليم"];
 let LAST="";
 async function reload(){ if(!LAST) return; try{ const r=await fetch(SB.url+"/rest/v1/rpc/track_order",{method:"POST",headers:{apikey:SB.key,Authorization:"Bearer "+SB.key,"Content-Type":"application/json"},body:JSON.stringify({p_token:LAST})}); const d=await r.json(); if(d&&d.order_no) render(d); }catch(e){} }
@@ -58,6 +67,7 @@ function render(o){
       '<div class="row"><span>الفرع</span><b>'+esc(o.branch||"غير محدد")+'</b></div>'+
       '<div class="row"><span>الإجمالي</span><b>'+money(o.total)+'</b></div>'+
       '<div class="row"><span>الفرع استلم الأوردر؟</span><b>'+(o.ack?"أيوه":"لسه — قيد الاستلام")+'</b></div>'+
+      (function(){const b=branchState(o.branch_hours); if(!b) return ""; return '<div class="row"><span>الفرع دلوقتي</span><b class="'+(b.open?"opn":"cls")+'">'+(b.open?"مفتوح":"مقفول")+'</b></div><div class="mut" style="margin-top:4px">مواعيده '+b.txt+'</div>';})()+
     '</div>'+
     '<div style="margin-top:12px">'+(o.items||[]).map(i=>'<div class="row"><span>'+esc(i.name)+(i.size?(" ("+esc(i.size)+")"):"")+' × '+i.qty+'</span><b>'+money(i.price*i.qty)+'</b></div>').join("")+'</div>'+
     ((o.items||[]).some(i=>i.bzk)?'<button id="again" style="margin-top:14px;width:100%;padding:13px;border-radius:12px;border:0;background:var(--y);color:#111;font-weight:800;font-size:15px;cursor:pointer">أطلب تاني نفس الحاجة</button>':'')+
