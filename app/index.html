@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>بازوكا — فرايد تشيكن</title>
 <meta name="theme-color" content="#14100D">
-<meta name="bzk-version" content="v3.7-hsearch">
+<meta name="bzk-version" content="v3.8-hsearch">
 <meta http-equiv="cache-control" content="no-cache">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -229,11 +229,10 @@ footer a:hover{color:var(--y)}
 .hsug .hnone{padding:14px 12px;color:#9d958a;font-size:13px;text-align:center}
 .card.flash{outline:2px solid var(--y);box-shadow:0 0 0 5px rgba(255,196,0,.22);transition:box-shadow .3s,outline-color .3s}
 @media(max-width:860px){
- .hsearch .hsin{display:none;width:100%}
- .hsearch.open .hsin{display:flex;position:absolute;top:52px;right:0;left:0;width:auto;background:#15110e;z-index:1201}
+ .hsearch .hsin{display:none}
  .hsearch .hsbtn{display:flex}
- .hsug{width:calc(100vw - 24px);right:0;top:calc(100% + 60px)}
- .hsearch.open .hsug{top:calc(100% + 104px)}
+ .hsearch.open .hsin{display:flex;position:fixed;top:74px;left:12px;right:12px;width:auto;background:#15110e;border-color:#3a2f1f;z-index:1300;box-shadow:0 10px 30px rgba(0,0,0,.5)}
+ .hsug{position:fixed;top:128px;left:12px;right:12px;width:auto;max-height:58vh;z-index:1300}
 }
 </style>
 <style id="bzk-trial-css">
