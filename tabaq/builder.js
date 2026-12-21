@@ -24,6 +24,11 @@
 
   /* ---------- أشكال الإضافات ---------- */
   const ART = {
+    img(src) {
+      const g = el('g', {});
+      g.appendChild(el('image', { href: src, x: -50, y: -50, width: 100, height: 100, preserveAspectRatio: 'xMidYMid meet' }));
+      return g;
+    },
     pepperoni(s) {
       const g = el('g', { transform: `scale(${s})` });
       g.appendChild(el('circle', { r: 15, fill: 'url(#pepG)' }));
@@ -385,30 +390,10 @@
 
     // ---- قاعدة الطبق: بيتزا أو بوكس ----
     if (cfg.base === 'box') {
-      const bw = R * 1.72, bh = R * 1.5, rx = 16;
-      const boxRect = (x, y, w, h, r2) => `M${x + r2},${y} H${x + w - r2} Q${x + w},${y} ${x + w},${y + r2} V${y + h - r2} Q${x + w},${y + h} ${x + w - r2},${y + h} H${x + r2} Q${x},${y + h} ${x},${y + h - r2} V${y + r2} Q${x},${y} ${x + r2},${y} Z`;
+      const bw = R * 1.9, bh = R * 1.9;
       const X = CX - bw / 2, Y = CY - bh / 2;
-      svg.appendChild(el('path', { d: boxRect(X, Y + 10, bw, bh, rx), fill: '#000', opacity: .6, filter: 'url(#blur18)' }));
-      svg.appendChild(el('path', { d: boxRect(X, Y, bw, bh, rx), fill: 'url(#boxG)' }));
-      svg.appendChild(el('path', { d: boxRect(X + 7, Y + 7, bw - 14, bh - 14, rx - 5), fill: 'url(#check)', opacity: .55 }));
-      svg.appendChild(el('path', { d: boxRect(X + 7, Y + 7, bw - 14, bh - 14, rx - 5), fill: '#000', opacity: .34 }));
-      svg.appendChild(el('path', { d: boxRect(X + 7, Y + 7, bw - 14, bh - 14, rx - 5), fill: 'none', stroke: '#000', 'stroke-width': 12, opacity: .4, filter: 'url(#blur6)' }));
-      svg.appendChild(el('path', { d: boxRect(X, Y, bw, bh, rx), fill: 'none', stroke: '#FFC400', 'stroke-width': 5, opacity: .95 }));
-      const n = size.pieces || 3;
-      const cols = n <= 3 ? 3 : 3, rows = Math.ceil(n / cols);
-      const iw = bw - 56, ih = bh - 54;
-      const rp = rnd(555);
-      for (let i = 0; i < n; i++) {
-        const c = i % cols, r = Math.floor(i / cols);
-        const x = X + 28 + (iw / cols) * (c + .5) + (rp() - .5) * 10;
-        const y = Y + 27 + (ih / rows) * (r + .5) + (rp() - .5) * 8;
-        const psc = 2.5 * (R / 150);
-        const art = ART.chicken(1);
-        art.setAttribute('transform', `translate(${x.toFixed(1)},${y.toFixed(1)}) rotate(${(rp() * 40 - 20).toFixed(0)}) scale(${psc.toFixed(2)})`);
-        art.setAttribute('filter', 'url(#soft)');
-        const wg = el('g', {}); wg.appendChild(art); svg.appendChild(wg);
-      }
-      svg.appendChild(el('path', { d: boxRect(X, Y, bw, bh, rx), fill: 'none', stroke: '#FFC400', 'stroke-width': 5, opacity: .95 }));
+      svg.appendChild(el('ellipse', { cx: CX, cy: CY + bh * .42, rx: bw * .44, ry: bh * .12, fill: '#000', opacity: .55, filter: 'url(#blur18)' }));
+      svg.appendChild(el('image', { href: 'assets/asset_box.png', x: X, y: Y, width: bw, height: bh, preserveAspectRatio: 'xMidYMid meet' }));
     }
 
     // ---- العجينة ----
@@ -726,7 +711,7 @@
           const row = document.createElement('div');
           row.className = 'trow' + (sel ? ' on' : '');
           const ic = document.createElement('div'); ic.className = 'ic';
-          const sv = el('svg', { viewBox: '-18 -18 36 36' });
+          const sv = el('svg', { viewBox: (t.art === 'img' ? '-52 -52 104 104' : '-18 -18 36 36') });
           sv.appendChild(ART[t.art](1));
           ic.appendChild(sv);
           const meta = document.createElement('div'); meta.className = 'meta';
