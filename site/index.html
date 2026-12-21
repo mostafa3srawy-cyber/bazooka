@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>بازوكا — فرايد تشيكن</title>
 <meta name="theme-color" content="#14100D">
-<meta name="bzk-version" content="v1.7-photos-tile">
+<meta name="bzk-version" content="v1.8-studio">
 <meta http-equiv="cache-control" content="no-cache">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -263,10 +263,30 @@ async function loadData(){
 }
 const byBzk=b=>ITEMS.find(i=>i.bzk===+b);
 const STO=SB.url+"/storage/v1/object/public/menu/";
-const PHOTO={};
 const MARK="../v1/hd/bazooka-mark.webp";
-const imgFor=bzk=>STO+bzk+".webp";
-const imgHTML=(bzk,cls)=>`<img src="${imgFor(bzk)}" alt="" class="${cls||""}" loading="lazy" onerror="this.onerror=null;this.src='${MARK}';this.classList.add('phimg')">`;
+const CODED={181:47,182:48,183:49,184:50,185:51,199:52};
+const POOL={
+  burger:[53,54,56,79,83,22,24,27,40,43,44],
+  wrap:[61,77,16,32],
+  fries:[47,48,49,1,2,3,35],
+  bucket:[59,69,76,78,80,21,45,4,5,6],
+  box:[57,60,62,64,65,67,68,70,71,72,73,74,75,81,82,84,85,7,8,9,10,11,12,13,14,15,18,19,23,25,26,28,29,30,31,33,34,36,37,38,39,41,42,46]
+};
+function dishType(n){
+  if(/برجر/.test(n)) return "burger";
+  if(/راب/.test(n)) return "wrap";
+  if(/فرايز|قنبلة|موتزاريلا|حلقات|ريزو|كشري|فتة|بسمتي|استيكس/.test(n)) return "fries";
+  if(/دلو|قطع|سبايسي|مسحب/.test(n)) return "bucket";
+  if(/وجبة|بوكس|كومبو|عرض|سنايبر|سوبر|عائلية|توفير|سيطرة|سعادة/.test(n)) return "box";
+  return null;
+}
+function imgFor(bzk){
+  if(CODED[bzk]) return STO+"studio/"+CODED[bzk]+".webp";
+  const it=ITEMS.find(i=>i.bzk===bzk); if(!it) return null;
+  const t=dishType(it.name); if(!t) return null;
+  const pool=POOL[t]; return STO+"studio/"+pool[bzk%pool.length]+".webp";
+}
+const imgHTML=(bzk,cls)=>{const src=imgFor(bzk); return src?`<img src="${src}" alt="" class="${cls||""}" loading="lazy" onerror="this.onerror=null;this.src='${MARK}';this.classList.add('phimg')">`:`<div class="ph"><img src="${MARK}" alt=""></div>`;};
 
 /* ---------- cart ---------- */
 let CART=JSON.parse(localStorage.getItem("bzk_cart")||"[]");
@@ -323,7 +343,7 @@ function renderBag(){
   const l=$("#bagList"), n=cartCount();
   $("#bagN").textContent=n; $("#bagTot").textContent=fmt(cartTotal());
   if(!CART.length){ l.innerHTML='<div class="empty">الشنطة فاضية — اختار حاجة من المنيو</div>'; return; }
-  l.innerHTML=CART.map(c=>`<div class="bagr"><img src="${imgFor(c.bzk)}" alt="" onerror="this.onerror=null;this.src='${MARK}';this.classList.add('phimg')"><div class="bagnm">${c.name}${c.size?" · "+c.size:""}<div style="color:#777;font-size:12px;margin-top:3px">${fmt(c.price)}</div></div>
+  l.innerHTML=CART.map(c=>`<div class="bagr">${imgFor(c.bzk)?`<img src="${imgFor(c.bzk)}" alt="">`:`<div class="ph" style="width:54px;height:54px;margin:0"><img src="${MARK}" style="width:30px"></div>`}<div class="bagnm">${c.name}${c.size?" · "+c.size:""}<div style="color:#777;font-size:12px;margin-top:3px">${fmt(c.price)}</div></div>
     <div class="bagq"><button data-q="-1" data-k="${c.k}">−</button><b>${c.q}</b><button data-q="1" data-k="${c.k}">+</button></div></div>`).join("");
 }
 function openBag(){document.body.classList.add("bagopen");$("#bagp").setAttribute("aria-hidden","false");renderBag();}
@@ -336,7 +356,7 @@ function toast(m){const t=$("#toast");t.textContent=m;t.classList.add("on");clea
 let SEL=null;
 function setSel(bzk){
   const it=byBzk(bzk); if(!it) return; SEL=it;
-  $("#selImg").src=imgFor(it.bzk); $("#selImg").style.opacity=1; $("#selName").textContent=it.name; $("#selPrice").textContent=fmt(it.price);
+  $("#selImg").src=imgFor(it.bzk)||MARK; $("#selName").textContent=it.name; $("#selPrice").textContent=fmt(it.price);
   $("#selbar").classList.add("on"); document.body.classList.add("hasSel");
 }
 
@@ -426,7 +446,7 @@ function pageMeal(bzk){
   view.innerHTML=`<section style="padding-top:104px"><div class="wrap">
    <a class="ghost" href="#/menu">← رجوع للمنيو</a>
    <div style="display:grid;grid-template-columns:1fr 1fr;gap:26px;align-items:center;margin-top:22px" class="mealgrid rv">
-     <div style="background:#1a1512;border:1px solid var(--line);border-radius:22px;padding:22px;display:grid;place-items:center"><img src="${imgFor(it.bzk)}" alt="${it.name}" style="max-height:340px;object-fit:contain" onerror="this.onerror=null;this.src='${MARK}';this.classList.add('phimg')"></div>
+     <div style="background:#1a1512;border:1px solid var(--line);border-radius:22px;padding:22px;display:grid;place-items:center">${imgFor(it.bzk)?`<img src="${imgFor(it.bzk)}" alt="${it.name}" style="max-height:340px;object-fit:contain">`:`<div class="ph" style="width:100%;height:260px"><img src="${MARK}" style="width:110px"></div>`}</div>
      <div><h1 style="font-size:clamp(24px,3.4vw,36px);margin-bottom:10px">${it.name}</h1>
      <p style="color:#b9b1a5;line-height:1.8;font-size:15px">${it.description||""}</p>
      <div style="margin:20px 0;display:flex;gap:10px;flex-wrap:wrap">${it.sizes.map(s=>`<span class="ghost" style="border-color:rgba(255,196,0,.4);color:var(--y)">${s.label||"عادي"} · ${fmt(s.price)}</span>`).join("")}</div>
