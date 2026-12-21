@@ -21,7 +21,7 @@ const T = {
       stepList:['size','crust','toppings'],
       stepLabels:{size:'المقاس', crust:'الخبز', toppings:'السايد والصوص'},
       stepTitles:{size:'اختار المقاس', crust:'الخبز', toppings:'السايد والصوص'},
-      stepSubs:{size:'المقاس بيغيّر عدد القطع وسعر البوكس', crust:'الخبز اللي جنب الدجاج', toppings:'الصوص بيتحدد كامل أو نص أو ربع البوكس — والسايد بيتحط جنب القطع'},
+      stepSubs:{size:'المقاس بيغيّر سعر البوكس', crust:'الخبز اللي جنب الدجاج', toppings:'الصوص بيتحدد كامل أو نص أو ربع البوكس — والسايد بيتحط جنب القطع'},
       sizes:[
         {id:'s', label:'سنجل', desc:'٣ قطع', price:190, scale:0.88, count:3, pieces:3},
         {id:'m', label:'دبل', desc:'٦ قطع', price:340, scale:1.00, count:6, pieces:6},
@@ -34,13 +34,12 @@ const T = {
       ],
       sauces:[], cheeses:[],
       toppings:[
-        {id:'hotSauce', label:'صوص حار', desc:'يتحدد نص أو ربع', price:10, art:'saucePool', surface:true, scale:1.05, seed:11, density:1},
-        {id:'garlicSauce', label:'ثومية', desc:'يتحدد نص أو ربع', price:12, art:'cheesePool', surface:true, scale:1.0, seed:12, density:1},
-        {id:'fries', label:'فرايز', desc:'سايد حقيقي', price:25, art:'img', src:'assets/asset_fries.png', fixed:[{x:0.80,y:0.16,sc:0.95}]},
-        {id:'slaw', label:'كول سلو', desc:'سايد حقيقي', price:20, art:'img', src:'assets/asset_slaw.png', fixed:[{x:-0.80,y:0.18,sc:0.72}]},
-        {id:'bun', label:'خبز', desc:'قطعة', price:12, art:'img', src:'assets/asset_bun.png', fixed:[{x:-0.80,y:-0.30,sc:0.66}]},
-        {id:'drink', label:'مشروب', desc:'كوب', price:20, art:'img', src:'assets/asset_drink.png', fixed:[{x:0.82,y:-0.26,sc:1.25}]},
-        {id:'saucecup', label:'كباية صوص', desc:'كاتشب', price:8, art:'img', src:'assets/asset_sauce.png', fixed:[{x:0.0,y:0.62,sc:0.62}]},
+        {id:'hotSauce', label:'صوص حار', desc:'كباية كاتشب', price:10, art:'img', src:'assets/asset_sauce.png', fixed:[{x:0.74,y:0.78,sc:0.50}]},
+        {id:'garlicSauce', label:'ثومية', desc:'كباية ثومية', price:12, art:'img', src:'assets/asset_saucew.png', fixed:[{x:-0.74,y:0.78,sc:0.50}]},
+        {id:'fries', label:'فرايز', desc:'سايد حقيقي', price:25, art:'img', src:'assets/asset_fries.png', fixed:[{x:0.86,y:0.17,sc:0.96}]},
+        {id:'slaw', label:'كول سلو', desc:'سايد حقيقي', price:20, art:'img', src:'assets/asset_slaw.png', fixed:[{x:-0.87,y:0.33,sc:0.72}]},
+        {id:'bun', label:'خبز', desc:'قطعة', price:12, art:'img', src:'assets/asset_bun.png', fixed:[{x:-0.88,y:-0.40,sc:0.78}]},
+        {id:'drink', label:'مشروب', desc:'كوب', price:20, art:'img', src:'assets/asset_drink.png', fixed:[{x:0.90,y:-0.60,sc:1.10}]},
         {id:'piece', label:'قطعة دجاج زيادة', desc:'+١ قطعة', price:55, art:'chicken', fixed:[{x:0.0,y:0.02,sc:2.6}]}
       ],
       extras:[
