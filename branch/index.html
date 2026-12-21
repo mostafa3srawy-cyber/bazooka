@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <link rel="icon" href="../v1/hd/bazooka-mark.webp">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="bzk-version" content="b1.5-icon">
+<meta name="bzk-version" content="b1.6-filter">
 <title>بازوكا — شاشة الفرع</title>
 <style>
 :root{--y:#FFC400;--bg:#0E0C0A;--card:#171310;--line:#2b241a;--tx:#F5F1E8;--mut:#9d958a;--ok:#4CAF50}
@@ -33,6 +33,9 @@ input{width:100%;background:#100d0a;border:1px solid var(--line);border-radius:1
 #bell.on{background:#233122;color:#9be29b;border-color:#2f4a2e}
 .toast{position:fixed;inset-inline:14px;bottom:16px;background:#171310;border:1px solid var(--y);border-radius:12px;padding:12px 14px;font-weight:700;z-index:20;display:none}
 .toast.on{display:block}
+.chips{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+.chips button{background:transparent;border:1px solid var(--line);color:var(--tx);font-weight:600;padding:8px 14px;border-radius:999px;font-size:13px}
+.chips button.on{background:var(--y);color:#111;border-color:var(--y)}
 .acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
 .acts button.step{background:#1e2a3a;color:#9cc4ff;border:1px solid #2b3f57}
 .acts button.cancel{background:transparent;color:#ff9d94;border:1px solid #4a2b2b;font-weight:600}
@@ -50,6 +53,7 @@ input{width:100%;background:#100d0a;border:1px solid var(--line);border-radius:1
     <button style="margin-top:10px" id="go">تشغيل الشاشة</button>
     <div class="mut" id="msg" style="margin-top:8px"></div>
   </div>
+  <div class="chips" id="chips"><button data-f="active" class="on">الجارية</button><button data-f="new">المستنية</button><button data-f="done">المنتهية</button><button data-f="all">الكل</button></div>
   <div id="bar"><span id="bartx"></span><button id="barclear">علّم الكل مقروء</button></div>
   <div id="list"></div>
   <div class="toast" id="toast"></div>
@@ -60,7 +64,7 @@ const $=s=>document.querySelector(s);
 const money=n=>(Math.round(Number(n)||0)).toLocaleString("ar-EG")+" ج.م";
 const esc=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 let TOKEN=localStorage.getItem("bzk_branch_token")||"";
-let seen=new Set(), primed=false, soundOn=false, audioCtx=null;
+let seen=new Set(), primed=false, soundOn=false, audioCtx=null, FILTER="active";
 const FLOW=["قيد التأكيد","تم التأكيد","قيد التحضير","خرج للتوصيل","تم التسليم"];
 function nextStatus(st){const i=FLOW.indexOf(st);return (i<0||i>=FLOW.length-1)?null:FLOW[i+1];}
 
@@ -103,8 +107,16 @@ async function rpc(fn,body){
   const r=await fetch(SB.url+"/rest/v1/rpc/"+fn,{method:"POST",headers:{"apikey":SB.key,"Authorization":"Bearer "+SB.key,"Content-Type":"application/json"},body:JSON.stringify(body)});
   return r.json();
 }
-function render(rows){
-  if(!rows.length){ $("#list").innerHTML='<div class="card mut">مفيش أوردرات في آخر ٤٨ ساعة.</div>'; return; }
+function passes(o){
+  if(FILTER==="all") return true;
+  if(FILTER==="new") return !o.ack;
+  if(FILTER==="done") return o.status==="تم التسليم"||o.status==="ملغي";
+  return !(o.status==="تم التسليم"||o.status==="ملغي");
+}
+function render(all){
+  const rows=all.filter(passes);
+  if(!all.length){ $("#list").innerHTML='<div class="card mut">مفيش أوردرات في آخر ٤٨ ساعة.</div>'; return; }
+  if(!rows.length){ $("#list").innerHTML='<div class="card mut">مفيش أوردرات في الفلتر ده. جرّب «الكل».</div>'; return; }
   $("#list").innerHTML=rows.map(o=>'<div class="card '+(o.ack?"":"new")+'">'+
     '<div class="row"><div><b class="big">#'+o.order_no+'</b> <span class="pill">'+esc(o.status)+'</span>'+(o.ack?"":'<span class="newbadge">مستني استلام</span>')+'</div>'+
     '<div style="text-align:left"><b>'+money(o.total)+'</b><div class="mut">'+new Date(o.created_at).toLocaleTimeString("ar-EG")+'</div></div></div>'+
@@ -153,6 +165,11 @@ async function refresh(){
     render(rows);
   }catch(e){}
 }
+document.querySelectorAll("#chips button").forEach(b=>b.onclick=()=>{
+  FILTER=b.dataset.f;
+  document.querySelectorAll("#chips button").forEach(x=>x.classList.toggle("on",x===b));
+  refresh();
+});
 $("#barclear").onclick=async()=>{
   const rows=(await rpc("branch_orders",{p_token:TOKEN}))||[];
   const fresh=rows.filter(o=>!o.ack);
